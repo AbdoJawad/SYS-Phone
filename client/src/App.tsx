@@ -8,6 +8,11 @@ import Home from "@/pages/Home";
 import Products from "@/pages/Products";
 import Reparation from "@/pages/Reparation";
 import SpareParts from "@/pages/SpareParts";
+import Favorites from "@/pages/Favorites";
+import Cart from "@/pages/Cart";
+import Login from "@/pages/Login";
+import Register from "@/pages/Register";
+import Profile from "@/pages/Profile";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -21,6 +26,11 @@ function Router() {
       <Route path="/accessoires" component={Products} />
       <Route path="/reparation" component={Reparation} />
       <Route path="/pieces-detachees" component={SpareParts} />
+      <Route path="/favorites" component={Favorites} />
+      <Route path="/cart" component={Cart} />
+      <Route path="/login" component={Login} />
+      <Route path="/register" component={Register} />
+      <Route path="/profile" component={Profile} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -64,42 +64,51 @@ export default function Header() {
 
           <div className="flex items-center gap-2">
             <Button
+              asChild
               size="icon"
               variant="ghost"
               className="relative hover-elevate active-elevate-2 hidden md:flex"
               data-testid="button-wishlist"
             >
-              <Heart className="h-5 w-5" />
-              {wishlistCount > 0 && (
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs">
-                  {wishlistCount}
-                </Badge>
-              )}
+              <Link href="/favorites">
+                <Heart className="h-5 w-5" />
+                {wishlistCount > 0 && (
+                  <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs">
+                    {wishlistCount}
+                  </Badge>
+                )}
+              </Link>
             </Button>
 
             <Button
+              asChild
               size="icon"
               variant="ghost"
               className="relative hover-elevate active-elevate-2 hidden md:flex"
               data-testid="button-account"
             >
-              <User className="h-5 w-5" />
+              <Link href="/profile">
+                <User className="h-5 w-5" />
+              </Link>
             </Button>
 
             <ThemeToggle />
 
             <Button
+              asChild
               size="icon"
               variant="ghost"
               className="relative hover-elevate active-elevate-2"
               data-testid="button-cart"
             >
-              <ShoppingCart className="h-5 w-5" />
-              {cartItemsCount > 0 && (
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs">
-                  {cartItemsCount}
-                </Badge>
-              )}
+              <Link href="/cart">
+                <ShoppingCart className="h-5 w-5" />
+                {cartItemsCount > 0 && (
+                  <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs">
+                    {cartItemsCount}
+                  </Badge>
+                )}
+              </Link>
             </Button>
 
             <Button
