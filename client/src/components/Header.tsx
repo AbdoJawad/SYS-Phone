@@ -18,6 +18,7 @@ export default function Header() {
     { name: "Ordinateurs", href: "/ordinateurs" },
     { name: "Consoles", href: "/consoles" },
     { name: "Accessoires", href: "/accessoires" },
+    { name: "Pièces détachées", href: "/pieces-detachees" },
     { name: "Réparation", href: "/reparation" },
   ];
 

@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/lib/theme-provider";
 import Home from "@/pages/Home";
 import Products from "@/pages/Products";
 import Reparation from "@/pages/Reparation";
+import SpareParts from "@/pages/SpareParts";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/consoles" component={Products} />
       <Route path="/accessoires" component={Products} />
       <Route path="/reparation" component={Reparation} />
+      <Route path="/pieces-detachees" component={SpareParts} />
       <Route component={NotFound} />
     </Switch>
   );

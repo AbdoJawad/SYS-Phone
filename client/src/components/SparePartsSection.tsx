@@ -166,9 +166,11 @@ export default function SparePartsSection() {
         </div>
 
         <div className="text-center mt-8">
-          <Button variant="outline" size="lg" className="hover-elevate active-elevate-2" data-testid="button-view-all-parts">
-            Voir toutes les pièces
-          </Button>
+          <a href="/pieces-detachees">
+            <Button variant="outline" size="lg" className="hover-elevate active-elevate-2" data-testid="button-view-all-parts">
+              Voir toutes les pièces
+            </Button>
+          </a>
         </div>
       </div>
     </section>
