@@ -8,8 +8,8 @@ export default function ProductCardExample() {
         id="1"
         name="iPhone 14 Pro Max 256GB Titanium"
         brand="Apple"
-        price={8999}
-        originalPrice={11999}
+        price={899}
+        originalPrice={1199}
         condition="excellent"
         rating={4.5}
         reviewCount={127}

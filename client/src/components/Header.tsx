@@ -36,7 +36,7 @@ export default function Header() {
             </div>
           </div>
           <div className="text-xs">
-            Livraison gratuite dès 500 DH
+            Livraison gratuite dès 50€
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@ import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import CategoriesGrid from "@/components/CategoriesGrid";
 import FeaturedProducts from "@/components/FeaturedProducts";
+import SparePartsSection from "@/components/SparePartsSection";
 import TrustSection from "@/components/TrustSection";
 import RepairBooking from "@/components/RepairBooking";
 import Testimonials from "@/components/Testimonials";
@@ -15,6 +16,7 @@ export default function Home() {
         <Hero />
         <CategoriesGrid />
         <FeaturedProducts />
+        <SparePartsSection />
         <TrustSection />
         <RepairBooking />
         <Testimonials />

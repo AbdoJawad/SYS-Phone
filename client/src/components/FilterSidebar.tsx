@@ -79,19 +79,19 @@ export default function FilterSidebar({
       <Separator />
 
       <div className="space-y-4">
-        <h3 className="font-semibold text-sm">Prix (DH)</h3>
+        <h3 className="font-semibold text-sm">Prix (€)</h3>
         <div className="space-y-4 px-2">
           <Slider
             value={currentPriceRange}
             onValueChange={(value) => setCurrentPriceRange(value as [number, number])}
             min={priceRange[0]}
             max={priceRange[1]}
-            step={100}
+            step={10}
             className="w-full"
           />
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">{currentPriceRange[0]} DH</span>
-            <span className="text-muted-foreground">{currentPriceRange[1]} DH</span>
+            <span className="text-muted-foreground">{currentPriceRange[0]}€</span>
+            <span className="text-muted-foreground">{currentPriceRange[1]}€</span>
           </div>
         </div>
       </div>

@@ -125,11 +125,11 @@ export default function ProductCard({
 
         <div className="flex items-baseline gap-2 mb-3">
           <span className="text-lg font-bold" data-testid="text-price">
-            {price.toLocaleString()} DH
+            {price.toLocaleString()}€
           </span>
           {originalPrice && (
             <span className="text-sm text-muted-foreground line-through">
-              {originalPrice.toLocaleString()} DH
+              {originalPrice.toLocaleString()}€
             </span>
           )}
         </div>

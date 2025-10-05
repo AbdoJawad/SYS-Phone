@@ -25,10 +25,10 @@ export default function RepairBooking() {
   ];
 
   const repairTypes: RepairType[] = [
-    { id: "screen", name: "Écran cassé", icon: Monitor, price: "À partir de 299 DH", duration: "1-2h", popular: true },
-    { id: "battery", name: "Batterie", icon: Battery, price: "À partir de 199 DH", duration: "1h", popular: true },
-    { id: "camera", name: "Caméra", icon: Camera, price: "À partir de 399 DH", duration: "2-3h" },
-    { id: "charging", name: "Port de charge", icon: Zap, price: "À partir de 249 DH", duration: "1-2h" },
+    { id: "screen", name: "Écran cassé", icon: Monitor, price: "À partir de 29€", duration: "1-2h", popular: true },
+    { id: "battery", name: "Batterie", icon: Battery, price: "À partir de 19€", duration: "1h", popular: true },
+    { id: "camera", name: "Caméra", icon: Camera, price: "À partir de 39€", duration: "2-3h" },
+    { id: "charging", name: "Port de charge", icon: Zap, price: "À partir de 24€", duration: "1-2h" },
   ];
 
   return (

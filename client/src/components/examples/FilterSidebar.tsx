@@ -24,7 +24,7 @@ export default function FilterSidebarExample() {
       <FilterSidebar
         brands={brands}
         conditions={conditions}
-        priceRange={[0, 20000]}
+        priceRange={[0, 2000]}
       />
     </div>
   );

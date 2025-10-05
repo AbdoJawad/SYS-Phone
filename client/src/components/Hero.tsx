@@ -67,7 +67,7 @@ export default function Hero() {
               </div>
               <div>
                 <div className="font-semibold text-sm">Livraison gratuite</div>
-                <div className="text-xs text-muted-foreground">Dès 500 DH d'achat</div>
+                <div className="text-xs text-muted-foreground">Dès 50€ d'achat</div>
               </div>
             </div>
           </div>
