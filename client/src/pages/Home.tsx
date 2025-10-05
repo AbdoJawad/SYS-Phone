@@ -1,7 +1,7 @@
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
 import CategoriesGrid from "@/components/CategoriesGrid";
-import FeaturedProducts from "@/components/FeaturedProducts";
+import DetailedProductShowcase from "@/components/DetailedProductShowcase";
 import SparePartsSection from "@/components/SparePartsSection";
 import TrustSection from "@/components/TrustSection";
 import RepairBooking from "@/components/RepairBooking";
@@ -15,7 +15,7 @@ export default function Home() {
       <main className="flex-1">
         <Hero />
         <CategoriesGrid />
-        <FeaturedProducts />
+        <DetailedProductShowcase />
         <SparePartsSection />
         <TrustSection />
         <RepairBooking />
