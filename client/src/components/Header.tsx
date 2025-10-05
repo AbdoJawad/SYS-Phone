@@ -10,8 +10,8 @@ export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   
-  const cartItemsCount = 3;
-  const wishlistCount = 5;
+  const cartItemsCount = 0;
+  const wishlistCount = 0;
 
   const categories = [
     { name: "Smartphones", href: "/smartphones" },
