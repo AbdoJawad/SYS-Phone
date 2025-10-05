@@ -12,10 +12,11 @@ interface CartItem {
 interface CartContextType {
   cartItems: CartItem[];
   favoriteIds: Set<string>;
-  addToCart: (item: Omit<CartItem, "quantity">) => void;
+  addToCart: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
   toggleFavorite: (id: string) => void;
+  isFavorite: (id: string) => boolean;
   clearCart: () => void;
 }
 
@@ -25,15 +26,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
 
-  const addToCart = (item: Omit<CartItem, "quantity">) => {
+  const addToCart = (item: Omit<CartItem, "quantity">, quantity: number = 1) => {
     setCartItems((prev) => {
       const existingItem = prev.find((i) => i.id === item.id);
       if (existingItem) {
         return prev.map((i) =>
-          i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
+          i.id === item.id ? { ...i, quantity: i.quantity + quantity } : i
         );
       }
-      return [...prev, { ...item, quantity: 1 }];
+      return [...prev, { ...item, quantity }];
     });
   };
 
@@ -63,6 +64,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const isFavorite = (id: string) => {
+    return favoriteIds.has(id);
+  };
+
   const clearCart = () => {
     setCartItems([]);
   };
@@ -76,6 +81,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         removeFromCart,
         updateQuantity,
         toggleFavorite,
+        isFavorite,
         clearCart,
       }}
     >

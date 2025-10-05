@@ -1,4 +1,5 @@
 import { Heart, ShoppingCart, Eye } from "lucide-react";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -29,6 +30,7 @@ const conditionLabels = {
 };
 
 export default function ProductCard({
+  id,
   name,
   brand,
   price,
@@ -48,13 +50,15 @@ export default function ProductCard({
   return (
     <Card className="group overflow-hidden hover-elevate transition-all duration-200" data-testid="card-product">
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-        <img
-          src={image}
-          alt={name}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-        />
+        <Link href={`/product/${id}`}>
+          <img
+            src={image}
+            alt={name}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 cursor-pointer"
+          />
+        </Link>
         
-        <div className="absolute top-2 left-2 flex flex-col gap-2">
+        <div className="absolute top-2 left-2 flex flex-col gap-2 pointer-events-none">
           <Badge className={cn("text-xs font-medium", conditionLabels[condition].color)}>
             {conditionLabels[condition].label}
           </Badge>
@@ -65,12 +69,16 @@ export default function ProductCard({
           )}
         </div>
 
-        <div className="absolute top-2 right-2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-2 right-2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-auto">
           <Button
             size="icon"
             variant="secondary"
             className={cn("h-8 w-8 hover-elevate active-elevate-2", isFavorite && "bg-primary text-primary-foreground")}
-            onClick={onToggleWishlist}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onToggleWishlist?.();
+            }}
             data-testid="button-wishlist"
           >
             <Heart className={cn("h-4 w-4", isFavorite && "fill-current")} />
@@ -79,7 +87,11 @@ export default function ProductCard({
             size="icon"
             variant="secondary"
             className="h-8 w-8 hover-elevate active-elevate-2"
-            onClick={onQuickView}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onQuickView?.();
+            }}
             data-testid="button-quick-view"
           >
             <Eye className="h-4 w-4" />
@@ -87,7 +99,7 @@ export default function ProductCard({
         </div>
 
         {!inStock && (
-          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center">
+          <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center pointer-events-none">
             <Badge variant="secondary" className="text-sm">
               Rupture de stock
             </Badge>
@@ -139,7 +151,11 @@ export default function ProductCard({
         <Button
           className="w-full gap-2"
           disabled={!inStock}
-          onClick={onAddToCart}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onAddToCart?.();
+          }}
           data-testid="button-add-to-cart"
         >
           <ShoppingCart className="h-4 w-4" />

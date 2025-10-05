@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/lib/theme-provider";
 import { CartProvider } from "@/context/CartContext";
 import Home from "@/pages/Home";
 import Products from "@/pages/Products";
+import ProductDetails from "@/pages/ProductDetails";
 import Reparation from "@/pages/Reparation";
 import SpareParts from "@/pages/SpareParts";
 import Favorites from "@/pages/Favorites";
@@ -21,6 +22,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/products" component={Products} />
+      <Route path="/product/:id" component={ProductDetails} />
       <Route path="/smartphones" component={Products} />
       <Route path="/ordinateurs" component={Products} />
       <Route path="/consoles" component={Products} />

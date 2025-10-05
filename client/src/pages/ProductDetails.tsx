@@ -1,0 +1,374 @@
+import { useState } from "react";
+import { useRoute } from "wouter";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Heart,
+  ShoppingCart,
+  Star,
+  Shield,
+  Truck,
+  RotateCcw,
+  Check,
+} from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
+import smartphoneImg from "@assets/generated_images/Smartphone_product_photo_823b41b7.png";
+import laptopImg from "@assets/generated_images/Laptop_product_photo_c0e644ad.png";
+import controllerImg from "@assets/generated_images/Gaming_controller_product_967eb49c.png";
+import earbudsImg from "@assets/generated_images/Wireless_earbuds_product_7c95184d.png";
+
+const allProducts = [
+  {
+    id: "1",
+    name: "iPhone 14 Pro Max 256GB",
+    brand: "Apple",
+    price: 899,
+    originalPrice: 1199,
+    condition: "excellent" as const,
+    rating: 4.8,
+    reviewCount: 127,
+    image: smartphoneImg,
+    inStock: true,
+    description:
+      "iPhone 14 Pro Max reconditionné en excellent état. Écran Super Retina XDR de 6,7 pouces, puce A16 Bionic ultra-rapide, appareil photo professionnel 48 Mpx.",
+    specs: [
+      { label: "Écran", value: "6.7\" Super Retina XDR OLED" },
+      { label: "Processeur", value: "Apple A16 Bionic" },
+      { label: "Stockage", value: "256 GB" },
+      { label: "RAM", value: "6 GB" },
+      { label: "Batterie", value: "4323 mAh" },
+      { label: "Appareil photo", value: "48 MP + 12 MP + 12 MP" },
+    ],
+  },
+  {
+    id: "2",
+    name: "MacBook Pro M3 14\" 512GB",
+    brand: "Apple",
+    price: 1599,
+    originalPrice: 1899,
+    condition: "excellent" as const,
+    rating: 4.9,
+    reviewCount: 89,
+    image: laptopImg,
+    inStock: true,
+    description:
+      "MacBook Pro 14 pouces avec puce M3. Performance exceptionnelle pour les professionnels créatifs. Reconditionné avec garantie complète.",
+    specs: [
+      { label: "Écran", value: "14.2\" Liquid Retina XDR" },
+      { label: "Processeur", value: "Apple M3 (8-core CPU)" },
+      { label: "Stockage", value: "512 GB SSD" },
+      { label: "RAM", value: "16 GB" },
+      { label: "GPU", value: "10-core GPU" },
+      { label: "Batterie", value: "Jusqu'à 17 heures" },
+    ],
+  },
+  {
+    id: "3",
+    name: "PlayStation 5 Console + Manette",
+    brand: "Sony",
+    price: 499,
+    originalPrice: 599,
+    condition: "excellent" as const,
+    rating: 4.7,
+    reviewCount: 156,
+    image: controllerImg,
+    inStock: true,
+    description:
+      "Console PlayStation 5 reconditionnée avec manette DualSense. Vivez une expérience de jeu nouvelle génération avec chargement ultra-rapide.",
+    specs: [
+      { label: "Processeur", value: "AMD Zen 2, 8 cores" },
+      { label: "GPU", value: "AMD RDNA 2, 10.28 TFlops" },
+      { label: "Stockage", value: "825 GB SSD" },
+      { label: "RAM", value: "16 GB GDDR6" },
+      { label: "Résolution", value: "4K / 120 Hz" },
+      { label: "Ray Tracing", value: "Oui" },
+    ],
+  },
+  {
+    id: "4",
+    name: "AirPods Pro 2ème génération",
+    brand: "Apple",
+    price: 189,
+    originalPrice: 249,
+    condition: "new" as const,
+    rating: 4.8,
+    reviewCount: 203,
+    image: earbudsImg,
+    inStock: true,
+    description:
+      "AirPods Pro neufs avec réduction active du bruit de nouvelle génération. Audio spatial personnalisé et autonomie améliorée.",
+    specs: [
+      { label: "Puce", value: "Apple H2" },
+      { label: "Réduction de bruit", value: "Active (jusqu'à 2x)" },
+      { label: "Audio spatial", value: "Oui, personnalisé" },
+      { label: "Autonomie", value: "6h (30h avec boîtier)" },
+      { label: "Résistance", value: "IPX4 (eau et sueur)" },
+      { label: "Charge", value: "USB-C, MagSafe, Qi" },
+    ],
+  },
+];
+
+const conditionLabels = {
+  new: { label: "Neuf", color: "bg-chart-2 text-white" },
+  excellent: { label: "Excellent", color: "bg-chart-3 text-white" },
+  good: { label: "Bon", color: "bg-chart-4 text-white" },
+  acceptable: { label: "Acceptable", color: "bg-muted text-muted-foreground" },
+};
+
+export default function ProductDetails() {
+  const [, params] = useRoute("/product/:id");
+  const { addToCart, toggleFavorite, isFavorite } = useCart();
+  const { toast } = useToast();
+  const [quantity, setQuantity] = useState(1);
+
+  const productId = params?.id || "1";
+  const product = allProducts.find((p) => p.id === productId) || allProducts[0];
+  const isProductFavorite = isFavorite(product.id);
+
+  const discount = product.originalPrice
+    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+    : 0;
+
+  const handleAddToCart = () => {
+    addToCart({
+      id: product.id,
+      name: product.name,
+      brand: product.brand,
+      price: product.price,
+      image: product.image,
+    }, quantity);
+    toast({
+      title: "Ajouté au panier",
+      description: `${quantity} × ${product.name} ajouté${quantity > 1 ? "s" : ""} à votre panier`,
+    });
+  };
+
+  const handleToggleFavorite = () => {
+    const wasFavorite = isProductFavorite;
+    toggleFavorite(product.id);
+    toast({
+      title: wasFavorite ? "Retiré des favoris" : "Ajouté aux favoris",
+      description: wasFavorite
+        ? `${product.name} a été retiré de vos favoris`
+        : `${product.name} a été ajouté à vos favoris`,
+    });
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Header />
+      <main className="flex-1">
+        <div className="container mx-auto px-4 py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
+            <div className="space-y-4">
+              <div className="relative aspect-square rounded-lg overflow-hidden bg-muted">
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="w-full h-full object-cover"
+                  data-testid="img-product"
+                />
+                <div className="absolute top-4 left-4 flex flex-col gap-2">
+                  <Badge
+                    className={cn("text-xs font-medium", conditionLabels[product.condition].color)}
+                  >
+                    {conditionLabels[product.condition].label}
+                  </Badge>
+                  {discount > 0 && (
+                    <Badge variant="destructive" className="text-xs font-bold">
+                      -{discount}%
+                    </Badge>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div>
+                <div className="text-sm text-muted-foreground mb-2">{product.brand}</div>
+                <h1 className="text-3xl md:text-4xl font-bold mb-4" data-testid="text-product-name">
+                  {product.name}
+                </h1>
+
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="flex">
+                    {[...Array(5)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className={cn(
+                          "h-5 w-5",
+                          i < Math.floor(product.rating)
+                            ? "text-chart-4 fill-chart-4"
+                            : "text-muted stroke-muted"
+                        )}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-sm text-muted-foreground">
+                    {product.rating} ({product.reviewCount} avis)
+                  </span>
+                </div>
+
+                <div className="flex items-baseline gap-3 mb-6">
+                  <span className="text-4xl font-bold text-primary" data-testid="text-price">
+                    {product.price}€
+                  </span>
+                  {product.originalPrice && (
+                    <span className="text-xl text-muted-foreground line-through">
+                      {product.originalPrice}€
+                    </span>
+                  )}
+                </div>
+
+                <p className="text-muted-foreground mb-6">{product.description}</p>
+              </div>
+
+              <Separator />
+
+              <div className="flex items-center gap-4">
+                <div className="flex items-center border rounded-md">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    data-testid="button-decrease-quantity"
+                  >
+                    -
+                  </Button>
+                  <span className="px-4 py-2 min-w-[3rem] text-center" data-testid="text-quantity">
+                    {quantity}
+                  </span>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setQuantity(quantity + 1)}
+                    data-testid="button-increase-quantity"
+                  >
+                    +
+                  </Button>
+                </div>
+
+                <Button
+                  className="flex-1 gap-2"
+                  size="lg"
+                  onClick={handleAddToCart}
+                  disabled={!product.inStock}
+                  data-testid="button-add-to-cart"
+                >
+                  <ShoppingCart className="h-5 w-5" />
+                  Ajouter au panier
+                </Button>
+
+                <Button
+                  size="lg"
+                  variant={isProductFavorite ? "default" : "outline"}
+                  onClick={handleToggleFavorite}
+                  data-testid="button-toggle-favorite"
+                >
+                  <Heart className={cn("h-5 w-5", isProductFavorite && "fill-current")} />
+                </Button>
+              </div>
+
+              <Card>
+                <CardContent className="p-6 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <Shield className="h-5 w-5 text-primary" />
+                    <div>
+                      <div className="font-semibold">Garantie 12 mois</div>
+                      <div className="text-sm text-muted-foreground">
+                        Testé et certifié par nos experts
+                      </div>
+                    </div>
+                  </div>
+                  <Separator />
+                  <div className="flex items-center gap-3">
+                    <Truck className="h-5 w-5 text-primary" />
+                    <div>
+                      <div className="font-semibold">Livraison gratuite</div>
+                      <div className="text-sm text-muted-foreground">Sous 2-3 jours ouvrés</div>
+                    </div>
+                  </div>
+                  <Separator />
+                  <div className="flex items-center gap-3">
+                    <RotateCcw className="h-5 w-5 text-primary" />
+                    <div>
+                      <div className="font-semibold">Retour sous 14 jours</div>
+                      <div className="text-sm text-muted-foreground">
+                        Satisfait ou remboursé
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          <Tabs defaultValue="specs" className="mb-12">
+            <TabsList className="grid w-full grid-cols-2 max-w-md">
+              <TabsTrigger value="specs" data-testid="tab-specs">
+                Caractéristiques
+              </TabsTrigger>
+              <TabsTrigger value="description" data-testid="tab-description">
+                Description
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="specs" className="mt-6">
+              <Card>
+                <CardContent className="p-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {product.specs.map((spec, index) => (
+                      <div key={index} className="flex justify-between items-center py-3 border-b">
+                        <span className="text-muted-foreground">{spec.label}</span>
+                        <span className="font-semibold">{spec.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="description" className="mt-6">
+              <Card>
+                <CardContent className="p-6">
+                  <h3 className="text-xl font-semibold mb-4">
+                    À propos de ce produit reconditionné
+                  </h3>
+                  <div className="space-y-4 text-muted-foreground">
+                    <p>{product.description}</p>
+                    <div className="space-y-2">
+                      <div className="flex items-start gap-2">
+                        <Check className="h-5 w-5 text-primary mt-0.5" />
+                        <span>Testé et certifié par nos techniciens experts</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <Check className="h-5 w-5 text-primary mt-0.5" />
+                        <span>Garantie complète de 12 mois</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <Check className="h-5 w-5 text-primary mt-0.5" />
+                        <span>Emballage sécurisé et respectueux de l'environnement</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <Check className="h-5 w-5 text-primary mt-0.5" />
+                        <span>Support technique disponible 7j/7</span>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

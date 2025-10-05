@@ -7,7 +7,7 @@ import controllerImg from "@assets/generated_images/Gaming_controller_product_96
 import earbudsImg from "@assets/generated_images/Wireless_earbuds_product_7c95184d.png";
 
 export default function FeaturedProducts() {
-  const { addToCart, toggleFavorite, favoriteIds } = useCart();
+  const { addToCart, toggleFavorite, isFavorite } = useCart();
   const { toast } = useToast();
   const products = [
     {
@@ -79,7 +79,7 @@ export default function FeaturedProducts() {
             <ProductCard
               key={product.id}
               {...product}
-              isFavorite={favoriteIds.has(product.id)}
+              isFavorite={isFavorite(product.id)}
               onAddToCart={() => {
                 addToCart({
                   id: product.id,
@@ -94,10 +94,11 @@ export default function FeaturedProducts() {
                 });
               }}
               onToggleWishlist={() => {
+                const wasFavorite = isFavorite(product.id);
                 toggleFavorite(product.id);
                 toast({
-                  title: favoriteIds.has(product.id) ? "Retiré des favoris" : "Ajouté aux favoris",
-                  description: favoriteIds.has(product.id) 
+                  title: wasFavorite ? "Retiré des favoris" : "Ajouté aux favoris",
+                  description: wasFavorite 
                     ? `${product.name} a été retiré de vos favoris`
                     : `${product.name} a été ajouté à vos favoris`,
                 });
