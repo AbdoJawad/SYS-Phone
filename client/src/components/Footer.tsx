@@ -45,7 +45,7 @@ export default function Footer() {
             <div className="space-y-3 mb-6">
               <div className="flex items-center gap-3 text-sm">
                 <Phone className="h-4 w-4 text-primary" />
-                <span>+212 6 12 34 56 78</span>
+                <span>+33 07 50 05 21 19</span>
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <Mail className="h-4 w-4 text-primary" />
@@ -53,7 +53,7 @@ export default function Footer() {
               </div>
               <div className="flex items-center gap-3 text-sm">
                 <MapPin className="h-4 w-4 text-primary" />
-                <span>123 Bd Mohammed V, Casablanca</span>
+                <span>8 Rue General Saramito 06300 Nice</span>
               </div>
             </div>
 
