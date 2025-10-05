@@ -35,6 +35,7 @@ const allProducts = [
     rating: 4.8,
     reviewCount: 127,
     image: smartphoneImg,
+    images: [smartphoneImg, smartphoneImg, smartphoneImg, smartphoneImg],
     inStock: true,
     description:
       "iPhone 14 Pro Max reconditionné en excellent état. Écran Super Retina XDR de 6,7 pouces, puce A16 Bionic ultra-rapide, appareil photo professionnel 48 Mpx.",
@@ -57,6 +58,7 @@ const allProducts = [
     rating: 4.9,
     reviewCount: 89,
     image: laptopImg,
+    images: [laptopImg, laptopImg, laptopImg, laptopImg],
     inStock: true,
     description:
       "MacBook Pro 14 pouces avec puce M3. Performance exceptionnelle pour les professionnels créatifs. Reconditionné avec garantie complète.",
@@ -79,6 +81,7 @@ const allProducts = [
     rating: 4.7,
     reviewCount: 156,
     image: controllerImg,
+    images: [controllerImg, controllerImg, controllerImg, controllerImg],
     inStock: true,
     description:
       "Console PlayStation 5 reconditionnée avec manette DualSense. Vivez une expérience de jeu nouvelle génération avec chargement ultra-rapide.",
@@ -101,6 +104,7 @@ const allProducts = [
     rating: 4.8,
     reviewCount: 203,
     image: earbudsImg,
+    images: [earbudsImg, earbudsImg, earbudsImg, earbudsImg],
     inStock: true,
     description:
       "AirPods Pro neufs avec réduction active du bruit de nouvelle génération. Audio spatial personnalisé et autonomie améliorée.",
@@ -127,10 +131,12 @@ export default function ProductDetails() {
   const { addToCart, toggleFavorite, isFavorite } = useCart();
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   const productId = params?.id || "1";
   const product = allProducts.find((p) => p.id === productId) || allProducts[0];
   const isProductFavorite = isFavorite(product.id);
+  const productImages = product.images || [product.image];
 
   const discount = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -167,25 +173,49 @@ export default function ProductDetails() {
       <main className="flex-1">
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
-            <div className="space-y-4">
-              <div className="relative aspect-square rounded-lg overflow-hidden bg-muted">
-                <img
-                  src={product.image}
-                  alt={product.name}
-                  className="w-full h-full object-cover"
-                  data-testid="img-product"
-                />
-                <div className="absolute top-4 left-4 flex flex-col gap-2">
-                  <Badge
-                    className={cn("text-xs font-medium", conditionLabels[product.condition].color)}
+            <div className="flex gap-4">
+              <div className="flex flex-col gap-3">
+                {productImages.map((img, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setSelectedImageIndex(index)}
+                    className={cn(
+                      "w-20 h-20 rounded-lg overflow-hidden bg-muted hover-elevate active-elevate-2 transition-all border-2",
+                      selectedImageIndex === index
+                        ? "border-primary"
+                        : "border-transparent"
+                    )}
+                    data-testid={`button-thumbnail-${index}`}
                   >
-                    {conditionLabels[product.condition].label}
-                  </Badge>
-                  {discount > 0 && (
-                    <Badge variant="destructive" className="text-xs font-bold">
-                      -{discount}%
+                    <img
+                      src={img}
+                      alt={`${product.name} vue ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex-1 space-y-4">
+                <div className="relative aspect-square rounded-lg overflow-hidden bg-muted">
+                  <img
+                    src={productImages[selectedImageIndex]}
+                    alt={product.name}
+                    className="w-full h-full object-cover"
+                    data-testid="img-product"
+                  />
+                  <div className="absolute top-4 left-4 flex flex-col gap-2">
+                    <Badge
+                      className={cn("text-xs font-medium", conditionLabels[product.condition].color)}
+                    >
+                      {conditionLabels[product.condition].label}
                     </Badge>
-                  )}
+                    {discount > 0 && (
+                      <Badge variant="destructive" className="text-xs font-bold">
+                        -{discount}%
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
