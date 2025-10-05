@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/lib/theme-provider";
 import Home from "@/pages/Home";
 import Products from "@/pages/Products";
+import Reparation from "@/pages/Reparation";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -17,6 +18,7 @@ function Router() {
       <Route path="/ordinateurs" component={Products} />
       <Route path="/consoles" component={Products} />
       <Route path="/accessoires" component={Products} />
+      <Route path="/reparation" component={Reparation} />
       <Route component={NotFound} />
     </Switch>
   );
