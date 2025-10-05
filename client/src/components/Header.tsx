@@ -31,11 +31,11 @@ export default function Header() {
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
               <Phone className="h-4 w-4" />
-              <span>+212 6 12 34 56 78</span>
+              <span>+33 07 50 05 21 19</span>
             </div>
             <div className="hidden md:flex items-center gap-2">
               <MapPin className="h-4 w-4" />
-              <span>Casablanca, Maroc</span>
+              <span>Nice, France</span>
             </div>
           </div>
           <div className="text-xs">
