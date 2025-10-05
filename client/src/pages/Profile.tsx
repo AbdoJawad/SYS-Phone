@@ -21,6 +21,8 @@ import {
   ShoppingBag,
   Truck,
   CheckCircle,
+  FileText,
+  Download,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
@@ -37,6 +39,30 @@ interface Order {
     quantity: number;
     price: number;
   }[];
+}
+
+interface Invoice {
+  id: string;
+  orderId: string;
+  date: string;
+  dueDate: string;
+  items: {
+    name: string;
+    quantity: number;
+    price: number;
+    total: number;
+  }[];
+  subtotal: number;
+  tax: number;
+  total: number;
+  customer: {
+    name: string;
+    email: string;
+    address: string;
+    city: string;
+    postalCode: string;
+    country: string;
+  };
 }
 
 export default function Profile() {
@@ -86,6 +112,59 @@ export default function Profile() {
     },
   ];
 
+  const invoices: Invoice[] = [
+    {
+      id: "INV-2024-001",
+      orderId: "CMD-2024-001",
+      date: "15 Jan 2024",
+      dueDate: "15 Feb 2024",
+      items: [
+        {
+          name: "iPhone 14 Pro Max 256GB",
+          quantity: 1,
+          price: 899,
+          total: 899,
+        },
+      ],
+      subtotal: 899,
+      tax: 179.8,
+      total: 1078.8,
+      customer: {
+        name: `${userData.firstName} ${userData.lastName}`,
+        email: userData.email,
+        address: userData.address,
+        city: userData.city,
+        postalCode: userData.postalCode,
+        country: userData.country,
+      },
+    },
+    {
+      id: "INV-2024-002",
+      orderId: "CMD-2024-002",
+      date: "02 Feb 2024",
+      dueDate: "02 Mar 2024",
+      items: [
+        {
+          name: "MacBook Pro M3 14\" 512GB",
+          quantity: 1,
+          price: 1599,
+          total: 1599,
+        },
+      ],
+      subtotal: 1599,
+      tax: 319.8,
+      total: 1918.8,
+      customer: {
+        name: `${userData.firstName} ${userData.lastName}`,
+        email: userData.email,
+        address: userData.address,
+        city: userData.city,
+        postalCode: userData.postalCode,
+        country: userData.country,
+      },
+    },
+  ];
+
   const handleSave = () => {
     setIsEditing(false);
     toast({
@@ -100,6 +179,59 @@ export default function Profile() {
       description: "À bientôt sur SYS-PHONE",
     });
     setLocation("/");
+  };
+
+  const handleDownloadInvoice = (invoice: Invoice) => {
+    const invoiceContent = `
+SYS-PHONE - FACTURE
+=====================================
+
+Facture N°: ${invoice.id}
+Commande N°: ${invoice.orderId}
+Date: ${invoice.date}
+Date d'échéance: ${invoice.dueDate}
+
+INFORMATIONS CLIENT
+-------------------------------------
+${invoice.customer.name}
+${invoice.customer.email}
+${invoice.customer.address}
+${invoice.customer.postalCode} ${invoice.customer.city}
+${invoice.customer.country}
+
+DÉTAILS DE LA COMMANDE
+-------------------------------------
+${invoice.items.map(item => `
+${item.name}
+  Quantité: ${item.quantity}
+  Prix unitaire: ${item.price.toFixed(2)}€
+  Total: ${item.total.toFixed(2)}€
+`).join('\n')}
+
+-------------------------------------
+Sous-total: ${invoice.subtotal.toFixed(2)}€
+TVA (20%): ${invoice.tax.toFixed(2)}€
+TOTAL: ${invoice.total.toFixed(2)}€
+=====================================
+
+Merci pour votre commande !
+SYS-PHONE - contact@sys-phone.ma
+    `.trim();
+
+    const blob = new Blob([invoiceContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${invoice.id}.txt`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Facture téléchargée",
+      description: `La facture ${invoice.id} a été téléchargée`,
+    });
   };
 
   const getStatusBadge = (status: Order["status"]) => {
@@ -137,10 +269,14 @@ export default function Profile() {
 
         <div className="container mx-auto px-4 py-12">
           <Tabs defaultValue="orders" className="space-y-8">
-            <TabsList className="grid w-full grid-cols-3 max-w-md">
+            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 max-w-3xl">
               <TabsTrigger value="orders" className="gap-2" data-testid="tab-orders">
                 <Package className="h-4 w-4" />
                 Commandes
+              </TabsTrigger>
+              <TabsTrigger value="invoices" className="gap-2" data-testid="tab-invoices">
+                <FileText className="h-4 w-4" />
+                Factures
               </TabsTrigger>
               <TabsTrigger value="account" className="gap-2" data-testid="tab-account">
                 <Settings className="h-4 w-4" />
@@ -219,6 +355,99 @@ export default function Profile() {
                               <span className="text-xl font-bold text-primary">
                                 {order.total}€
                               </span>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="invoices" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Mes factures</CardTitle>
+                  <CardDescription>
+                    Téléchargez vos factures à tout moment
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {invoices.length === 0 ? (
+                    <div className="text-center py-12">
+                      <FileText className="h-16 w-16 mx-auto mb-4 text-muted-foreground/30" />
+                      <h3 className="text-lg font-semibold mb-2">Aucune facture</h3>
+                      <p className="text-muted-foreground mb-4">
+                        Vos factures apparaîtront ici après vos achats
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {invoices.map((invoice) => (
+                        <Card key={invoice.id} data-testid={`card-invoice-${invoice.id}`}>
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start mb-4">
+                              <div>
+                                <div className="flex items-center gap-3 mb-1">
+                                  <FileText className="h-5 w-5 text-primary" />
+                                  <h3 className="font-semibold">{invoice.id}</h3>
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                  Commande: {invoice.orderId}
+                                </p>
+                                <p className="text-sm text-muted-foreground">
+                                  Date: {invoice.date}
+                                </p>
+                              </div>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleDownloadInvoice(invoice)}
+                                className="gap-2"
+                                data-testid={`button-download-${invoice.id}`}
+                              >
+                                <Download className="h-4 w-4" />
+                                Télécharger
+                              </Button>
+                            </div>
+
+                            <Separator className="my-4" />
+
+                            <div className="space-y-3">
+                              {invoice.items.map((item, index) => (
+                                <div key={index} className="flex justify-between items-start">
+                                  <div className="flex-1">
+                                    <h4 className="font-medium">{item.name}</h4>
+                                    <p className="text-sm text-muted-foreground">
+                                      Quantité: {item.quantity} × {item.price.toFixed(2)}€
+                                    </p>
+                                  </div>
+                                  <div className="font-semibold">
+                                    {item.total.toFixed(2)}€
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+
+                            <Separator className="my-4" />
+
+                            <div className="space-y-2">
+                              <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Sous-total</span>
+                                <span>{invoice.subtotal.toFixed(2)}€</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">TVA (20%)</span>
+                                <span>{invoice.tax.toFixed(2)}€</span>
+                              </div>
+                              <Separator className="my-2" />
+                              <div className="flex justify-between items-center">
+                                <span className="font-semibold">Total</span>
+                                <span className="text-xl font-bold text-primary">
+                                  {invoice.total.toFixed(2)}€
+                                </span>
+                              </div>
                             </div>
                           </CardContent>
                         </Card>
