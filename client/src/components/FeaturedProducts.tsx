@@ -1,10 +1,14 @@
 import ProductCard from "./ProductCard";
+import { useCart } from "@/context/CartContext";
+import { useToast } from "@/hooks/use-toast";
 import smartphoneImg from "@assets/generated_images/Smartphone_product_photo_823b41b7.png";
 import laptopImg from "@assets/generated_images/Laptop_product_photo_c0e644ad.png";
 import controllerImg from "@assets/generated_images/Gaming_controller_product_967eb49c.png";
 import earbudsImg from "@assets/generated_images/Wireless_earbuds_product_7c95184d.png";
 
 export default function FeaturedProducts() {
+  const { addToCart, toggleFavorite, favoriteIds } = useCart();
+  const { toast } = useToast();
   const products = [
     {
       id: "1",
@@ -75,8 +79,29 @@ export default function FeaturedProducts() {
             <ProductCard
               key={product.id}
               {...product}
-              onAddToCart={() => console.log('Add to cart:', product.id)}
-              onToggleWishlist={() => console.log('Toggle wishlist:', product.id)}
+              isFavorite={favoriteIds.has(product.id)}
+              onAddToCart={() => {
+                addToCart({
+                  id: product.id,
+                  name: product.name,
+                  brand: product.brand,
+                  price: product.price,
+                  image: product.image,
+                });
+                toast({
+                  title: "Ajouté au panier",
+                  description: `${product.name} a été ajouté à votre panier`,
+                });
+              }}
+              onToggleWishlist={() => {
+                toggleFavorite(product.id);
+                toast({
+                  title: favoriteIds.has(product.id) ? "Retiré des favoris" : "Ajouté aux favoris",
+                  description: favoriteIds.has(product.id) 
+                    ? `${product.name} a été retiré de vos favoris`
+                    : `${product.name} a été ajouté à vos favoris`,
+                });
+              }}
               onQuickView={() => console.log('Quick view:', product.id)}
             />
           ))}

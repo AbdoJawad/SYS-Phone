@@ -5,13 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import ThemeToggle from "./ThemeToggle";
+import { useCart } from "@/context/CartContext";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const { cartItems, favoriteIds } = useCart();
   
-  const cartItemsCount = 0;
-  const wishlistCount = 0;
+  const cartItemsCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const wishlistCount = favoriteIds.size;
 
   const categories = [
     { name: "Smartphones", href: "/smartphones" },

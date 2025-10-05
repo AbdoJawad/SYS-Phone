@@ -15,6 +15,7 @@ export interface ProductCardProps {
   reviewCount: number;
   image: string;
   inStock: boolean;
+  isFavorite?: boolean;
   onAddToCart?: () => void;
   onToggleWishlist?: () => void;
   onQuickView?: () => void;
@@ -37,6 +38,7 @@ export default function ProductCard({
   reviewCount,
   image,
   inStock,
+  isFavorite = false,
   onAddToCart,
   onToggleWishlist,
   onQuickView,
@@ -67,11 +69,11 @@ export default function ProductCard({
           <Button
             size="icon"
             variant="secondary"
-            className="h-8 w-8 hover-elevate active-elevate-2"
+            className={cn("h-8 w-8 hover-elevate active-elevate-2", isFavorite && "bg-primary text-primary-foreground")}
             onClick={onToggleWishlist}
             data-testid="button-wishlist"
           >
-            <Heart className="h-4 w-4" />
+            <Heart className={cn("h-4 w-4", isFavorite && "fill-current")} />
           </Button>
           <Button
             size="icon"
