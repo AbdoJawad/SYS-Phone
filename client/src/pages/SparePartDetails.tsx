@@ -165,11 +165,16 @@ export default function SparePartDetails() {
                       )}
                     </div>
 
-                    {part.inStock ? (
-                      <Badge className="bg-chart-2 text-white">En stock</Badge>
-                    ) : (
-                      <Badge variant="secondary">Rupture de stock</Badge>
-                    )}
+                    <div className="flex items-center gap-3">
+                      {part.inStock ? (
+                        <Badge className="bg-chart-2 text-white">En stock</Badge>
+                      ) : (
+                        <Badge variant="secondary">Rupture de stock</Badge>
+                      )}
+                      <span className="text-sm text-muted-foreground" data-testid="text-stock-quantity">
+                        {part.stockQuantity} unité{part.stockQuantity > 1 ? 's' : ''} disponible{part.stockQuantity > 1 ? 's' : ''}
+                      </span>
+                    </div>
 
                     <div className="flex items-center gap-2">
                       <label className="text-sm font-medium">Quantité:</label>
