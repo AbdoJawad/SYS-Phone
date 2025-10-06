@@ -152,7 +152,9 @@ export type SparePart = typeof spareParts.$inferSelect;
 
 export const reviews = pgTable("reviews", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  productId: varchar("product_id").notNull(),
+  productId: varchar("product_id"),
+  sparePartId: varchar("spare_part_id"),
+  itemType: varchar("item_type").notNull().default("product"),
   userId: varchar("user_id").notNull(),
   rating: integer("rating").notNull(),
   comment: text("comment").notNull(),

@@ -57,6 +57,8 @@ export interface IStorage {
   createReview(review: InsertReview): Promise<Review>;
   getReviewsByProductId(productId: string): Promise<(Review & { user: User })[]>;
   getProductRating(productId: string): Promise<{ averageRating: number; totalReviews: number }>;
+  getReviewsBySparePartId(sparePartId: string): Promise<(Review & { user: User })[]>;
+  getSparePartRating(sparePartId: string): Promise<{ averageRating: number; totalReviews: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -300,6 +302,38 @@ export class DatabaseStorage implements IStorage {
       })
       .from(reviews)
       .where(eq(reviews.productId, productId));
+
+    return {
+      averageRating: result.averageRating ? parseFloat(result.averageRating) : 0,
+      totalReviews: result.totalReviews ? Number(result.totalReviews) : 0,
+    };
+  }
+
+  async getReviewsBySparePartId(sparePartId: string): Promise<(Review & { user: User })[]> {
+    const result = await db
+      .select({
+        review: reviews,
+        user: users,
+      })
+      .from(reviews)
+      .innerJoin(users, eq(reviews.userId, users.id))
+      .where(eq(reviews.sparePartId, sparePartId))
+      .orderBy(desc(reviews.createdAt));
+
+    return result.map(r => ({
+      ...r.review,
+      user: r.user,
+    }));
+  }
+
+  async getSparePartRating(sparePartId: string): Promise<{ averageRating: number; totalReviews: number }> {
+    const [result] = await db
+      .select({
+        averageRating: avg(reviews.rating),
+        totalReviews: count(reviews.id),
+      })
+      .from(reviews)
+      .where(eq(reviews.sparePartId, sparePartId));
 
     return {
       averageRating: result.averageRating ? parseFloat(result.averageRating) : 0,

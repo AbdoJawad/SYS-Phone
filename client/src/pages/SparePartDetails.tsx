@@ -5,10 +5,35 @@ import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Separator } from "@/components/ui/separator";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Heart, ShoppingCart, ArrowLeft, Star } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/hooks/use-toast";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useAuth } from "@/context/AuthContext";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { cn } from "@/lib/utils";
+
+interface Review {
+  id: string;
+  sparePartId: string;
+  itemType: string;
+  userId: string;
+  rating: number;
+  comment: string;
+  createdAt: string;
+  user: {
+    id: string;
+    username: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+  };
+}
 
 interface SparePartDB {
   id: string;
@@ -29,11 +54,47 @@ export default function SparePartDetails() {
   const [, setLocation] = useLocation();
   const { addToCart, toggleFavorite, favoriteIds, cartItems } = useCart();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [quantity, setQuantity] = useState(1);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
 
   const { data: partDB, isLoading } = useQuery<SparePartDB>({
     queryKey: ["/api/spare-parts", id],
     enabled: !!id,
+  });
+
+  const { data: reviews = [] } = useQuery<Review[]>({
+    queryKey: ["/api/spare-parts", id, "reviews"],
+    enabled: !!id,
+  });
+
+  const { data: rating } = useQuery<{ averageRating: number; totalReviews: number }>({
+    queryKey: ["/api/spare-parts", id, "rating"],
+    enabled: !!id,
+  });
+
+  const submitReviewMutation = useMutation({
+    mutationFn: async (data: { rating: number; comment: string }) => {
+      return await apiRequest("POST", `/api/spare-parts/${id}/reviews`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/spare-parts", id, "reviews"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/spare-parts", id, "rating"] });
+      setReviewRating(5);
+      setReviewComment("");
+      toast({
+        title: "Avis publié",
+        description: "Votre avis a été publié avec succès",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Vous devez être connecté pour laisser un avis",
+        variant: "destructive",
+      });
+    },
   });
 
   if (isLoading) {
@@ -159,23 +220,26 @@ export default function SparePartDetails() {
                   {partDB.name}
                 </h1>
 
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="flex">
-                    {[...Array(5)].map((_, i) => (
-                      <Star
-                        key={i}
-                        className={`h-5 w-5 ${
-                          i < 4
-                            ? "text-chart-4 fill-chart-4"
-                            : "text-muted stroke-muted"
-                        }`}
-                      />
-                    ))}
+                {rating && rating.totalReviews > 0 && (
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="flex">
+                      {[...Array(5)].map((_, i) => (
+                        <Star
+                          key={i}
+                          className={cn(
+                            "h-5 w-5",
+                            i < Math.floor(rating.averageRating)
+                              ? "text-chart-4 fill-chart-4"
+                              : "text-muted stroke-muted"
+                          )}
+                        />
+                      ))}
+                    </div>
+                    <span className="text-sm text-muted-foreground">
+                      {rating.averageRating.toFixed(1)} ({rating.totalReviews} avis)
+                    </span>
                   </div>
-                  <span className="text-sm text-muted-foreground">
-                    4.5 (150+ avis)
-                  </span>
-                </div>
+                )}
 
                 <p className="text-muted-foreground mb-6">{partDB.description}</p>
 
@@ -268,6 +332,185 @@ export default function SparePartDetails() {
                 </CardContent>
               </Card>
             </div>
+          </div>
+
+          <Separator className="my-8" />
+
+          <div className="mt-8">
+            <Tabs defaultValue="description" className="w-full">
+              <TabsList className="grid w-full grid-cols-2 max-w-md">
+                <TabsTrigger value="description" data-testid="tab-description">
+                  Description
+                </TabsTrigger>
+                <TabsTrigger value="reviews" data-testid="tab-reviews">
+                  Avis ({rating?.totalReviews || 0})
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="description" className="mt-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-4">Description</h3>
+                    <p className="text-muted-foreground">{partDB.description}</p>
+                    <div className="mt-6">
+                      <h4 className="font-semibold mb-3">Compatibilité</h4>
+                      <div className="flex flex-wrap gap-2">
+                        {compatibility.map((device, index) => (
+                          <Badge key={index} variant="secondary">
+                            {device}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="reviews" className="mt-6">
+                <Card>
+                  <CardContent className="p-6">
+                    <h3 className="text-xl font-semibold mb-4">
+                      Avis clients ({rating?.totalReviews || 0})
+                    </h3>
+                    
+                    {rating && rating.totalReviews > 0 && (
+                      <div className="flex items-center gap-4 mb-6 pb-6 border-b">
+                        <div className="flex flex-col items-center">
+                          <div className="text-4xl font-bold">{rating.averageRating.toFixed(1)}</div>
+                          <div className="flex items-center gap-1">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <Star
+                                key={star}
+                                className={cn(
+                                  "h-4 w-4",
+                                  star <= Math.round(rating.averageRating)
+                                    ? "fill-primary text-primary"
+                                    : "text-muted-foreground"
+                                )}
+                              />
+                            ))}
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            {rating.totalReviews} avis
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {user ? (
+                      <div className="mb-6 pb-6 border-b">
+                        <h4 className="font-semibold mb-4">Laisser un avis</h4>
+                        <div className="space-y-4">
+                          <div>
+                            <label className="text-sm font-medium mb-2 block">Note</label>
+                            <div className="flex items-center gap-2">
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <button
+                                  key={star}
+                                  type="button"
+                                  onClick={() => setReviewRating(star)}
+                                  className="hover-elevate active-elevate-2 p-1 rounded"
+                                  data-testid={`button-rating-${star}`}
+                                >
+                                  <Star
+                                    className={cn(
+                                      "h-6 w-6 cursor-pointer transition-colors",
+                                      star <= reviewRating
+                                        ? "fill-primary text-primary"
+                                        : "text-muted-foreground"
+                                    )}
+                                  />
+                                </button>
+                              ))}
+                              <span className="text-sm text-muted-foreground ml-2">
+                                {reviewRating}/5
+                              </span>
+                            </div>
+                          </div>
+                          <div>
+                            <label className="text-sm font-medium mb-2 block">Commentaire</label>
+                            <Textarea
+                              placeholder="Partagez votre expérience avec cette pièce détachée..."
+                              value={reviewComment}
+                              onChange={(e) => setReviewComment(e.target.value)}
+                              rows={4}
+                              data-testid="textarea-review-comment"
+                            />
+                            <p className={cn(
+                              "text-sm mt-1",
+                              reviewComment.length < 10 ? "text-destructive" : "text-muted-foreground"
+                            )}>
+                              {reviewComment.length}/10 caractères minimum
+                            </p>
+                          </div>
+                          <Button
+                            onClick={() => submitReviewMutation.mutate({ rating: reviewRating, comment: reviewComment })}
+                            disabled={reviewComment.length < 10 || submitReviewMutation.isPending}
+                            data-testid="button-submit-review"
+                          >
+                            {submitReviewMutation.isPending ? "Publication..." : "Publier l'avis"}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="mb-6 pb-6 border-b">
+                        <Card className="bg-muted/50">
+                          <CardContent className="p-4">
+                            <p className="text-sm text-muted-foreground mb-3">
+                              Connectez-vous pour laisser un avis
+                            </p>
+                            <Button
+                              variant="outline"
+                              onClick={() => setLocation("/login")}
+                              data-testid="button-login-to-review"
+                            >
+                              Se connecter
+                            </Button>
+                          </CardContent>
+                        </Card>
+                      </div>
+                    )}
+
+                    <div className="space-y-4">
+                      {reviews.length === 0 ? (
+                        <p className="text-muted-foreground text-center py-8">
+                          Aucun avis pour le moment. Soyez le premier à donner votre avis !
+                        </p>
+                      ) : (
+                        reviews.map((review) => (
+                          <div key={review.id} className="border-b pb-4 last:border-b-0" data-testid={`review-${review.id}`}>
+                            <div className="flex items-start justify-between mb-2">
+                              <div>
+                                <div className="font-semibold">
+                                  {review.user.firstName} {review.user.lastName}
+                                </div>
+                                <div className="flex items-center gap-1 mt-1">
+                                  {[1, 2, 3, 4, 5].map((star) => (
+                                    <Star
+                                      key={star}
+                                      className={cn(
+                                        "h-4 w-4",
+                                        star <= review.rating
+                                          ? "fill-primary text-primary"
+                                          : "text-muted-foreground"
+                                      )}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                              <div className="text-sm text-muted-foreground">
+                                {format(new Date(review.createdAt), "d MMMM yyyy", { locale: fr })}
+                              </div>
+                            </div>
+                            <p className="text-muted-foreground">{review.comment}</p>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
           </div>
         </div>
       </main>

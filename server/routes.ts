@@ -360,6 +360,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post("/api/spare-parts/:id/reviews", async (req, res) => {
+    if (!req.session.userId) {
+      return res.status(401).json({ error: "Vous devez être connecté pour laisser un avis" });
+    }
+
+    try {
+      const validatedData = insertReviewSchema.parse({
+        ...req.body,
+        sparePartId: req.params.id,
+        itemType: "spare_part",
+        userId: req.session.userId,
+      });
+      const review = await storage.createReview(validatedData);
+      res.json(review);
+    } catch (error) {
+      res.status(400).json({ error: "Données d'avis invalides" });
+    }
+  });
+
+  app.get("/api/spare-parts/:id/reviews", async (req, res) => {
+    try {
+      const reviews = await storage.getReviewsBySparePartId(req.params.id);
+      res.json(reviews);
+    } catch (error) {
+      res.status(500).json({ error: "Échec de la récupération des avis" });
+    }
+  });
+
+  app.get("/api/spare-parts/:id/rating", async (req, res) => {
+    try {
+      const rating = await storage.getSparePartRating(req.params.id);
+      res.json(rating);
+    } catch (error) {
+      res.status(500).json({ error: "Échec de la récupération de la note" });
+    }
+  });
+
   app.get("/api/admin/orders", async (req, res) => {
     try {
       const orders = await storage.getAllOrders();
