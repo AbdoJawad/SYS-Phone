@@ -168,7 +168,17 @@ export default function ProductDetails() {
         rating: 4.5,
         reviewCount: 0,
         image: dbProduct.imageUrl || smartphoneImg,
-        images: [dbProduct.imageUrl || smartphoneImg],
+        images: (() => {
+          const allImages = [dbProduct.imageUrl || smartphoneImg];
+          if (dbProduct.additionalImages) {
+            const additionalUrls = dbProduct.additionalImages
+              .split(',')
+              .map(url => url.trim())
+              .filter(url => url.length > 0);
+            allImages.push(...additionalUrls);
+          }
+          return allImages;
+        })(),
         inStock: dbProduct.stock > 0,
         description: dbProduct.description,
         specs: [

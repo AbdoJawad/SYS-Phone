@@ -68,6 +68,7 @@ export const products = pgTable("products", {
   condition: text("condition").notNull(),
   stock: integer("stock").notNull().default(0),
   imageUrl: text("image_url"),
+  additionalImages: text("additional_images"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

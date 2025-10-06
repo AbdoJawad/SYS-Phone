@@ -26,6 +26,7 @@ export default function ProductsManagement() {
     condition: "",
     stock: "0",
     imageUrl: "",
+    additionalImages: "",
   });
 
   const { data: products, isLoading } = useQuery<Product[]>({
@@ -79,6 +80,7 @@ export default function ProductsManagement() {
       condition: "",
       stock: "0",
       imageUrl: "",
+      additionalImages: "",
     });
   };
 
@@ -108,6 +110,7 @@ export default function ProductsManagement() {
       condition: product.condition,
       stock: product.stock.toString(),
       imageUrl: product.imageUrl || "",
+      additionalImages: product.additionalImages || "",
     });
   };
 
@@ -207,33 +210,48 @@ export default function ProductsManagement() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="category">Catégorie</Label>
-                  <Select
-                    value={formData.category}
-                    onValueChange={(value) => setFormData({ ...formData, category: value })}
-                  >
-                    <SelectTrigger data-testid="select-product-category">
-                      <SelectValue placeholder="Catégorie" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Smartphones">Smartphones</SelectItem>
-                      <SelectItem value="Ordinateurs">Ordinateurs</SelectItem>
-                      <SelectItem value="Consoles">Consoles</SelectItem>
-                      <SelectItem value="Accessoires">Accessoires</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="imageUrl">URL de l'image</Label>
-                  <Input
-                    id="imageUrl"
-                    data-testid="input-product-image"
-                    value={formData.imageUrl}
-                    onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                  />
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="category">Catégorie</Label>
+                <Select
+                  value={formData.category}
+                  onValueChange={(value) => setFormData({ ...formData, category: value })}
+                >
+                  <SelectTrigger data-testid="select-product-category">
+                    <SelectValue placeholder="Catégorie" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Smartphones">Smartphones</SelectItem>
+                    <SelectItem value="Ordinateurs">Ordinateurs</SelectItem>
+                    <SelectItem value="Consoles">Consoles</SelectItem>
+                    <SelectItem value="Accessoires">Accessoires</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="imageUrl">Image principale (URL)</Label>
+                <Input
+                  id="imageUrl"
+                  data-testid="input-product-image"
+                  value={formData.imageUrl}
+                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                  placeholder="https://example.com/image.jpg"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="additionalImages">Images supplémentaires (URLs séparées par des virgules)</Label>
+                <Textarea
+                  id="additionalImages"
+                  data-testid="input-product-additional-images"
+                  value={formData.additionalImages}
+                  onChange={(e) => setFormData({ ...formData, additionalImages: e.target.value })}
+                  placeholder="https://i.postimg.cc/YqfdKqxV/Mining.jpg, https://i.postimg.cc/YqfdKqxV/Mining.jpg"
+                  rows={3}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Entrez plusieurs URLs d'images séparées par des virgules. Ces images seront affichées comme miniatures.
+                </p>
               </div>
 
               <Button data-testid="button-submit-product" type="submit" className="w-full">
@@ -362,32 +380,46 @@ export default function ProductsManagement() {
                             </div>
                           </div>
 
-                          <div className="grid grid-cols-2 gap-4">
-                            <div className="space-y-2">
-                              <Label htmlFor="edit-category">Catégorie</Label>
-                              <Select
-                                value={formData.category}
-                                onValueChange={(value) => setFormData({ ...formData, category: value })}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="Smartphones">Smartphones</SelectItem>
-                                  <SelectItem value="Ordinateurs">Ordinateurs</SelectItem>
-                                  <SelectItem value="Consoles">Consoles</SelectItem>
-                                  <SelectItem value="Accessoires">Accessoires</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                            <div className="space-y-2">
-                              <Label htmlFor="edit-imageUrl">URL de l'image</Label>
-                              <Input
-                                id="edit-imageUrl"
-                                value={formData.imageUrl}
-                                onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                              />
-                            </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="edit-category">Catégorie</Label>
+                            <Select
+                              value={formData.category}
+                              onValueChange={(value) => setFormData({ ...formData, category: value })}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="Smartphones">Smartphones</SelectItem>
+                                <SelectItem value="Ordinateurs">Ordinateurs</SelectItem>
+                                <SelectItem value="Consoles">Consoles</SelectItem>
+                                <SelectItem value="Accessoires">Accessoires</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="edit-imageUrl">Image principale (URL)</Label>
+                            <Input
+                              id="edit-imageUrl"
+                              value={formData.imageUrl}
+                              onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                              placeholder="https://example.com/image.jpg"
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="edit-additionalImages">Images supplémentaires (URLs séparées par des virgules)</Label>
+                            <Textarea
+                              id="edit-additionalImages"
+                              value={formData.additionalImages}
+                              onChange={(e) => setFormData({ ...formData, additionalImages: e.target.value })}
+                              placeholder="https://i.postimg.cc/YqfdKqxV/Mining.jpg, https://i.postimg.cc/YqfdKqxV/Mining.jpg"
+                              rows={3}
+                            />
+                            <p className="text-xs text-muted-foreground">
+                              Entrez plusieurs URLs d'images séparées par des virgules. Ces images seront affichées comme miniatures.
+                            </p>
                           </div>
 
                           <Button type="submit" className="w-full">
