@@ -611,6 +611,12 @@ export default function ProductDetails() {
                             rows={4}
                             data-testid="textarea-review-comment"
                           />
+                          <p className={cn(
+                            "text-sm mt-1",
+                            reviewComment.length < 10 ? "text-destructive" : "text-muted-foreground"
+                          )}>
+                            {reviewComment.length}/10 caractères minimum
+                          </p>
                         </div>
                         <Button
                           onClick={() => submitReviewMutation.mutate({ rating: reviewRating, comment: reviewComment })}
