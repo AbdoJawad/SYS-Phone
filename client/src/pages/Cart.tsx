@@ -7,10 +7,16 @@ import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, Rota
 import { useToast } from "@/hooks/use-toast";
 import { useCart } from "@/context/CartContext";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import type { Product } from "@shared/schema";
 
 export default function Cart() {
   const { toast } = useToast();
   const { cartItems, removeFromCart, updateQuantity } = useCart();
+
+  const { data: products } = useQuery<Product[]>({
+    queryKey: ["/api/products"],
+  });
 
   const handleRemoveItem = (id: string, name: string) => {
     removeFromCart(id);
@@ -20,10 +26,23 @@ export default function Cart() {
     });
   };
 
-  const handleUpdateQuantity = (id: string, newQuantity: number) => {
+  const handleUpdateQuantity = (id: string, newQuantity: number, productName: string) => {
     if (newQuantity < 1) {
       return;
     }
+
+    const product = products?.find(p => p.id === id);
+    const maxStock = product?.stock || 999;
+
+    if (newQuantity > maxStock) {
+      toast({
+        title: "Stock insuffisant",
+        description: `Seulement ${maxStock} unité${maxStock > 1 ? 's' : ''} disponible${maxStock > 1 ? 's' : ''} pour ${productName}`,
+        variant: "destructive",
+      });
+      return;
+    }
+
     updateQuantity(id, newQuantity);
   };
 
@@ -102,7 +121,7 @@ export default function Cart() {
                                 size="icon"
                                 variant="ghost"
                                 className="h-8 w-8"
-                                onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
+                                onClick={() => handleUpdateQuantity(item.id, item.quantity - 1, item.name)}
                                 disabled={item.quantity <= 1}
                                 data-testid={`button-decrease-${item.id}`}
                               >
@@ -115,7 +134,7 @@ export default function Cart() {
                                 size="icon"
                                 variant="ghost"
                                 className="h-8 w-8"
-                                onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
+                                onClick={() => handleUpdateQuantity(item.id, item.quantity + 1, item.name)}
                                 data-testid={`button-increase-${item.id}`}
                               >
                                 <Plus className="h-3 w-3" />
