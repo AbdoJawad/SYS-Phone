@@ -14,41 +14,73 @@ export interface FilterOption {
 }
 
 export interface FilterSidebarProps {
+  categories?: FilterOption[];
   brands?: FilterOption[];
   conditions?: FilterOption[];
   priceRange?: [number, number];
-  onFiltersChange?: (filters: any) => void;
+  onFiltersChange?: (filters: {
+    categories: string[];
+    brands: string[];
+    conditions: string[];
+    priceRange: [number, number];
+  }) => void;
 }
 
 export default function FilterSidebar({
+  categories = [],
   brands = [],
   conditions = [],
   priceRange = [0, 20000],
+  onFiltersChange,
 }: FilterSidebarProps) {
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [selectedConditions, setSelectedConditions] = useState<string[]>([]);
   const [currentPriceRange, setCurrentPriceRange] = useState(priceRange);
   const [showAllBrands, setShowAllBrands] = useState(false);
 
   const displayedBrands = showAllBrands ? brands : brands.slice(0, 6);
-  const activeFiltersCount = selectedBrands.length + selectedConditions.length;
+  const activeFiltersCount = selectedCategories.length + selectedBrands.length + selectedConditions.length;
+
+  const notifyFiltersChange = (categories: string[], brands: string[], conditions: string[], priceRange: [number, number]) => {
+    onFiltersChange?.({
+      categories,
+      brands,
+      conditions,
+      priceRange,
+    });
+  };
+
+  const handleCategoryToggle = (categoryId: string) => {
+    const newCategories = selectedCategories.includes(categoryId)
+      ? selectedCategories.filter(id => id !== categoryId)
+      : [...selectedCategories, categoryId];
+    setSelectedCategories(newCategories);
+    notifyFiltersChange(newCategories, selectedBrands, selectedConditions, currentPriceRange);
+  };
 
   const handleBrandToggle = (brandId: string) => {
-    setSelectedBrands(prev =>
-      prev.includes(brandId) ? prev.filter(id => id !== brandId) : [...prev, brandId]
-    );
+    const newBrands = selectedBrands.includes(brandId)
+      ? selectedBrands.filter(id => id !== brandId)
+      : [...selectedBrands, brandId];
+    setSelectedBrands(newBrands);
+    notifyFiltersChange(selectedCategories, newBrands, selectedConditions, currentPriceRange);
   };
 
   const handleConditionToggle = (conditionId: string) => {
-    setSelectedConditions(prev =>
-      prev.includes(conditionId) ? prev.filter(id => id !== conditionId) : [...prev, conditionId]
-    );
+    const newConditions = selectedConditions.includes(conditionId)
+      ? selectedConditions.filter(id => id !== conditionId)
+      : [...selectedConditions, conditionId];
+    setSelectedConditions(newConditions);
+    notifyFiltersChange(selectedCategories, selectedBrands, newConditions, currentPriceRange);
   };
 
   const clearAllFilters = () => {
+    setSelectedCategories([]);
     setSelectedBrands([]);
     setSelectedConditions([]);
     setCurrentPriceRange(priceRange);
+    notifyFiltersChange([], [], [], priceRange);
   };
 
   return (
@@ -78,12 +110,46 @@ export default function FilterSidebar({
 
       <Separator />
 
+      {categories.length > 0 && (
+        <>
+          <div className="space-y-4">
+            <h3 className="font-semibold text-sm">Catégories</h3>
+            <div className="space-y-3">
+              {categories.map((category) => (
+                <div key={category.id} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`category-${category.id}`}
+                    checked={selectedCategories.includes(category.id)}
+                    onCheckedChange={() => handleCategoryToggle(category.id)}
+                    data-testid={`checkbox-category-${category.id}`}
+                  />
+                  <Label
+                    htmlFor={`category-${category.id}`}
+                    className="text-sm font-normal cursor-pointer flex items-center justify-between flex-1"
+                  >
+                    <span>{category.label}</span>
+                    {category.count && (
+                      <span className="text-xs text-muted-foreground">({category.count})</span>
+                    )}
+                  </Label>
+                </div>
+              ))}
+            </div>
+          </div>
+          <Separator />
+        </>
+      )}
+
       <div className="space-y-4">
         <h3 className="font-semibold text-sm">Prix (€)</h3>
         <div className="space-y-4 px-2">
           <Slider
             value={currentPriceRange}
-            onValueChange={(value) => setCurrentPriceRange(value as [number, number])}
+            onValueChange={(value) => {
+              const newRange = value as [number, number];
+              setCurrentPriceRange(newRange);
+              notifyFiltersChange(selectedCategories, selectedBrands, selectedConditions, newRange);
+            }}
             min={priceRange[0]}
             max={priceRange[1]}
             step={10}

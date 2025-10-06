@@ -15,6 +15,12 @@ import earbudsImg from "@assets/generated_images/Wireless_earbuds_product_7c9518
 
 export default function Products() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [filters, setFilters] = useState({
+    categories: [] as string[],
+    brands: [] as string[],
+    conditions: [] as string[],
+    priceRange: [0, 2000] as [number, number],
+  });
 
   const { data: dbProducts, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -38,6 +44,7 @@ export default function Products() {
       id: "1",
       name: "iPhone 14 Pro Max 256GB",
       brand: "Apple",
+      category: "Smartphones",
       price: 899,
       originalPrice: 1199,
       condition: "excellent" as const,
@@ -50,6 +57,7 @@ export default function Products() {
       id: "2",
       name: "MacBook Pro M3 14\" 512GB",
       brand: "Apple",
+      category: "Ordinateurs",
       price: 1599,
       originalPrice: 1899,
       condition: "excellent" as const,
@@ -62,6 +70,7 @@ export default function Products() {
       id: "3",
       name: "PlayStation 5 Console + Manette",
       brand: "Sony",
+      category: "Consoles",
       price: 499,
       originalPrice: 599,
       condition: "excellent" as const,
@@ -74,6 +83,7 @@ export default function Products() {
       id: "4",
       name: "AirPods Pro 2ème génération",
       brand: "Apple",
+      category: "Accessoires",
       price: 189,
       originalPrice: 249,
       condition: "new" as const,
@@ -86,6 +96,7 @@ export default function Products() {
       id: "5",
       name: "Samsung Galaxy S23 Ultra 512GB",
       brand: "Samsung",
+      category: "Smartphones",
       price: 749,
       originalPrice: 999,
       condition: "excellent" as const,
@@ -98,6 +109,7 @@ export default function Products() {
       id: "6",
       name: "Dell XPS 15 Intel i7 1TB",
       brand: "Dell",
+      category: "Ordinateurs",
       price: 1299,
       originalPrice: 1599,
       condition: "good" as const,
@@ -110,6 +122,7 @@ export default function Products() {
       id: "7",
       name: "Xbox Series X 1TB",
       brand: "Microsoft",
+      category: "Consoles",
       price: 449,
       originalPrice: 549,
       condition: "excellent" as const,
@@ -122,6 +135,7 @@ export default function Products() {
       id: "8",
       name: "Sony WH-1000XM5",
       brand: "Sony",
+      category: "Accessoires",
       price: 219,
       originalPrice: 299,
       condition: "new" as const,
@@ -132,11 +146,12 @@ export default function Products() {
     },
   ];
 
-  const products = dbProducts && dbProducts.length > 0 
+  const allProducts = dbProducts && dbProducts.length > 0 
     ? dbProducts.map(p => ({
         id: p.id,
         name: p.name,
         brand: p.brand,
+        category: p.category,
         price: parseFloat(p.price),
         originalPrice: parseFloat(p.price) * 1.3,
         condition: mapCondition(p.condition),
@@ -146,6 +161,37 @@ export default function Products() {
         inStock: p.stock > 0,
       }))
     : fallbackProducts;
+
+  const categories = [
+    { id: 'Smartphones', label: 'Smartphones', count: allProducts.filter(p => p.category === 'Smartphones').length },
+    { id: 'Ordinateurs', label: 'Ordinateurs', count: allProducts.filter(p => p.category === 'Ordinateurs').length },
+    { id: 'Consoles', label: 'Consoles', count: allProducts.filter(p => p.category === 'Consoles').length },
+    { id: 'Accessoires', label: 'Accessoires', count: allProducts.filter(p => p.category === 'Accessoires').length },
+  ];
+
+  const applyFilters = () => {
+    let filtered = allProducts;
+
+    if (filters.categories.length > 0) {
+      filtered = filtered.filter(p => filters.categories.includes(p.category));
+    }
+
+    if (filters.brands.length > 0) {
+      filtered = filtered.filter(p => filters.brands.includes(p.brand.toLowerCase()));
+    }
+
+    if (filters.conditions.length > 0) {
+      filtered = filtered.filter(p => filters.conditions.includes(p.condition));
+    }
+
+    filtered = filtered.filter(p => 
+      p.price >= filters.priceRange[0] && p.price <= filters.priceRange[1]
+    );
+
+    return filtered;
+  };
+
+  const products = applyFilters();
 
   const brands = [
     { id: 'apple', label: 'Apple', count: 89 },
@@ -183,9 +229,11 @@ export default function Products() {
             <aside className="hidden lg:block w-64 shrink-0">
               <div className="sticky top-24">
                 <FilterSidebar
+                  categories={categories}
                   brands={brands}
                   conditions={conditions}
                   priceRange={[0, 2000]}
+                  onFiltersChange={setFilters}
                 />
               </div>
             </aside>
