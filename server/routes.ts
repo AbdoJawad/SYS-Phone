@@ -183,6 +183,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/admin/appointments/:id/approve-modification", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updated = await storage.updateAppointment(id, {
+        modificationStatus: "approved",
+      });
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to approve modification" });
+    }
+  });
+
+  app.put("/api/admin/appointments/:id/reject-modification", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updated = await storage.updateAppointment(id, {
+        modificationRequest: null,
+        modificationStatus: "rejected",
+      });
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to reject modification" });
+    }
+  });
+
+  app.put("/api/admin/appointments/:id/approve-cancellation", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updated = await storage.updateAppointment(id, {
+        cancellationStatus: "approved",
+        status: "cancelled",
+      });
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to approve cancellation" });
+    }
+  });
+
+  app.put("/api/admin/appointments/:id/reject-cancellation", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const updated = await storage.updateAppointment(id, {
+        cancellationRequested: false,
+        cancellationStatus: "rejected",
+      });
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to reject cancellation" });
+    }
+  });
+
   app.patch("/api/admin/appointments/:id", async (req, res) => {
     try {
       const updated = await storage.updateAppointment(req.params.id, req.body);
