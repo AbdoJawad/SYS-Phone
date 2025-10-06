@@ -20,6 +20,7 @@ interface SparePart {
   originalPrice?: number;
   compatibility: string[];
   inStock: boolean;
+  stockQuantity: number;
   description: string;
 }
 
@@ -38,6 +39,7 @@ export default function SparePartsManagement() {
       originalPrice: 119,
       compatibility: ["iPhone 13", "iPhone 14"],
       inStock: true,
+      stockQuantity: 25,
       description: "Écran LCD de remplacement de haute qualité",
     },
   ]);
@@ -51,6 +53,7 @@ export default function SparePartsManagement() {
     originalPrice: "",
     compatibility: "",
     inStock: true,
+    stockQuantity: "",
     description: "",
   });
 
@@ -67,6 +70,7 @@ export default function SparePartsManagement() {
       originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
       compatibility: formData.compatibility.split(",").map(s => s.trim()),
       inStock: formData.inStock,
+      stockQuantity: parseInt(formData.stockQuantity) || 0,
       description: formData.description,
     };
 
@@ -94,6 +98,7 @@ export default function SparePartsManagement() {
       originalPrice: part.originalPrice?.toString() || "",
       compatibility: part.compatibility.join(", "),
       inStock: part.inStock,
+      stockQuantity: part.stockQuantity.toString(),
       description: part.description,
     });
     setOpen(true);
@@ -114,6 +119,7 @@ export default function SparePartsManagement() {
       originalPrice: "",
       compatibility: "",
       inStock: true,
+      stockQuantity: "",
       description: "",
     });
   };
@@ -248,15 +254,31 @@ export default function SparePartsManagement() {
                 />
               </div>
 
-              <div className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  id="inStock"
-                  checked={formData.inStock}
-                  onChange={(e) => setFormData({ ...formData, inStock: e.target.checked })}
-                  data-testid="checkbox-spare-part-stock"
-                />
-                <Label htmlFor="inStock">En stock</Label>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="stockQuantity">Quantité en stock *</Label>
+                  <Input
+                    id="stockQuantity"
+                    type="number"
+                    min="0"
+                    value={formData.stockQuantity}
+                    onChange={(e) => setFormData({ ...formData, stockQuantity: e.target.value })}
+                    required
+                    data-testid="input-spare-part-stock-quantity"
+                  />
+                </div>
+                <div className="flex items-end pb-2">
+                  <div className="flex items-center space-x-2">
+                    <input
+                      type="checkbox"
+                      id="inStock"
+                      checked={formData.inStock}
+                      onChange={(e) => setFormData({ ...formData, inStock: e.target.checked })}
+                      data-testid="checkbox-spare-part-stock"
+                    />
+                    <Label htmlFor="inStock">En stock</Label>
+                  </div>
+                </div>
               </div>
 
               <div className="flex justify-end gap-2">
@@ -308,9 +330,14 @@ export default function SparePartsManagement() {
                   </div>
                 </TableCell>
                 <TableCell>
-                  <span className={part.inStock ? "text-green-600" : "text-red-600"}>
-                    {part.inStock ? "En stock" : "Rupture"}
-                  </span>
+                  <div className="flex flex-col">
+                    <span className={part.inStock ? "text-green-600" : "text-red-600"}>
+                      {part.inStock ? "En stock" : "Rupture"}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {part.stockQuantity} unité{part.stockQuantity > 1 ? 's' : ''}
+                    </span>
+                  </div>
                 </TableCell>
                 <TableCell>
                   <div className="flex gap-2">
