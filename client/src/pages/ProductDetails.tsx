@@ -39,6 +39,7 @@ const fallbackProducts = [
     image: smartphoneImg,
     images: [smartphoneImg, smartphoneImg, smartphoneImg, smartphoneImg],
     inStock: true,
+    stock: 10,
     description:
       "iPhone 14 Pro Max reconditionné en excellent état. Écran Super Retina XDR de 6,7 pouces, puce A16 Bionic ultra-rapide, appareil photo professionnel 48 Mpx.",
     specs: [
@@ -62,6 +63,7 @@ const fallbackProducts = [
     image: laptopImg,
     images: [laptopImg, laptopImg, laptopImg, laptopImg],
     inStock: true,
+    stock: 5,
     description:
       "MacBook Pro 14 pouces avec puce M3. Performance exceptionnelle pour les professionnels créatifs. Reconditionné avec garantie complète.",
     specs: [
@@ -85,6 +87,7 @@ const fallbackProducts = [
     image: controllerImg,
     images: [controllerImg, controllerImg, controllerImg, controllerImg],
     inStock: true,
+    stock: 8,
     description:
       "Console PlayStation 5 reconditionnée avec manette DualSense. Vivez une expérience de jeu nouvelle génération avec chargement ultra-rapide.",
     specs: [
@@ -108,6 +111,7 @@ const fallbackProducts = [
     image: earbudsImg,
     images: [earbudsImg, earbudsImg, earbudsImg, earbudsImg],
     inStock: true,
+    stock: 15,
     description:
       "AirPods Pro neufs avec réduction active du bruit de nouvelle génération. Audio spatial personnalisé et autonomie améliorée.",
     specs: [
@@ -180,6 +184,7 @@ export default function ProductDetails() {
           return allImages;
         })(),
         inStock: dbProduct.stock > 0,
+        stock: dbProduct.stock,
         description: dbProduct.description,
         specs: [
           { label: "Catégorie", value: dbProduct.category },
@@ -240,14 +245,35 @@ export default function ProductDetails() {
       <main className="flex-1">
         <div className="container mx-auto px-4 py-12">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
-            <div className="flex gap-4">
-              <div className="flex flex-col gap-3">
+            <div className="flex flex-col lg:flex-row gap-4">
+              <div className="relative aspect-square rounded-lg overflow-hidden bg-muted order-1 lg:order-2">
+                <img
+                  src={productImages[selectedImageIndex]}
+                  alt={product.name}
+                  className="w-full h-full object-cover"
+                  data-testid="img-product"
+                />
+                <div className="absolute top-4 left-4 flex flex-col gap-2">
+                  <Badge
+                    className={cn("text-xs font-medium", conditionLabels[product.condition].color)}
+                  >
+                    {conditionLabels[product.condition].label}
+                  </Badge>
+                  {discount > 0 && (
+                    <Badge variant="destructive" className="text-xs font-bold">
+                      -{discount}%
+                    </Badge>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex lg:flex-col gap-3 order-2 lg:order-1 overflow-x-auto lg:overflow-x-visible pb-2 lg:pb-0">
                 {productImages.map((img, index) => (
                   <button
                     key={index}
                     onClick={() => setSelectedImageIndex(index)}
                     className={cn(
-                      "w-20 h-20 rounded-lg overflow-hidden bg-muted hover-elevate active-elevate-2 transition-all border-2",
+                      "w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden bg-muted hover-elevate active-elevate-2 transition-all border-2",
                       selectedImageIndex === index
                         ? "border-primary"
                         : "border-transparent"
@@ -261,29 +287,6 @@ export default function ProductDetails() {
                     />
                   </button>
                 ))}
-              </div>
-
-              <div className="flex-1 space-y-4">
-                <div className="relative aspect-square rounded-lg overflow-hidden bg-muted">
-                  <img
-                    src={productImages[selectedImageIndex]}
-                    alt={product.name}
-                    className="w-full h-full object-cover"
-                    data-testid="img-product"
-                  />
-                  <div className="absolute top-4 left-4 flex flex-col gap-2">
-                    <Badge
-                      className={cn("text-xs font-medium", conditionLabels[product.condition].color)}
-                    >
-                      {conditionLabels[product.condition].label}
-                    </Badge>
-                    {discount > 0 && (
-                      <Badge variant="destructive" className="text-xs font-bold">
-                        -{discount}%
-                      </Badge>
-                    )}
-                  </div>
-                </div>
               </div>
             </div>
 
@@ -329,8 +332,8 @@ export default function ProductDetails() {
 
               <Separator />
 
-              <div className="flex items-center gap-4">
-                <div className="flex items-center border rounded-md">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+                <div className="flex items-center justify-center border rounded-md">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -345,7 +348,18 @@ export default function ProductDetails() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => setQuantity(quantity + 1)}
+                    onClick={() => {
+                      const maxStock = product.stock || 999;
+                      if (quantity < maxStock) {
+                        setQuantity(quantity + 1);
+                      } else {
+                        toast({
+                          title: "Stock limité",
+                          description: `Seulement ${maxStock} unité${maxStock > 1 ? 's' : ''} disponible${maxStock > 1 ? 's' : ''} en stock`,
+                          variant: "destructive",
+                        });
+                      }
+                    }}
                     data-testid="button-increase-quantity"
                   >
                     +
@@ -368,6 +382,7 @@ export default function ProductDetails() {
                   variant={isProductFavorite ? "default" : "outline"}
                   onClick={handleToggleFavorite}
                   data-testid="button-toggle-favorite"
+                  className="sm:w-auto"
                 >
                   <Heart className={cn("h-5 w-5", isProductFavorite && "fill-current")} />
                 </Button>
