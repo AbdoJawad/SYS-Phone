@@ -148,7 +148,7 @@ const mapCondition = (condition: string): "new" | "excellent" | "good" | "accept
 export default function ProductDetails() {
   const [, params] = useRoute("/product/:id");
   const [, setLocation] = useLocation();
-  const { addToCart, toggleFavorite, isFavorite } = useCart();
+  const { addToCart, toggleFavorite, isFavorite, cartItems } = useCart();
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -203,6 +203,26 @@ export default function ProductDetails() {
     : 0;
 
   const handleAddToCart = () => {
+    const maxStock = product.stock || 0;
+    const currentCartItem = cartItems.find(item => item.id === product.id);
+    const currentCartQuantity = currentCartItem?.quantity || 0;
+    const totalQuantity = currentCartQuantity + quantity;
+    
+    if (totalQuantity > maxStock) {
+      const availableToAdd = maxStock - currentCartQuantity;
+      toast({
+        title: "Stock insuffisant",
+        description: availableToAdd > 0 
+          ? `Vous avez déjà ${currentCartQuantity} en panier. Seulement ${availableToAdd} de plus disponible${availableToAdd > 1 ? 's' : ''}`
+          : `Stock maximum atteint (${maxStock} unité${maxStock > 1 ? 's' : ''})`,
+        variant: "destructive",
+      });
+      if (availableToAdd > 0) {
+        setQuantity(availableToAdd);
+      }
+      return;
+    }
+
     addToCart({
       id: product.id,
       name: product.name,
