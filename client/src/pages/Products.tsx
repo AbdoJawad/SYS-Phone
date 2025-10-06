@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FilterSidebar from "@/components/FilterSidebar";
@@ -6,6 +7,7 @@ import ProductCard from "@/components/ProductCard";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SlidersHorizontal } from "lucide-react";
+import type { Product } from "@shared/schema";
 import smartphoneImg from "@assets/generated_images/Smartphone_product_photo_823b41b7.png";
 import laptopImg from "@assets/generated_images/Laptop_product_photo_c0e644ad.png";
 import controllerImg from "@assets/generated_images/Gaming_controller_product_967eb49c.png";
@@ -14,7 +16,24 @@ import earbudsImg from "@assets/generated_images/Wireless_earbuds_product_7c9518
 export default function Products() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const products = [
+  const { data: dbProducts, isLoading } = useQuery<Product[]>({
+    queryKey: ["/api/products"],
+  });
+
+  const mapCondition = (condition: string): "new" | "excellent" | "good" | "acceptable" => {
+    const conditionMap: Record<string, "new" | "excellent" | "good" | "acceptable"> = {
+      "neuf": "new",
+      "excellent": "excellent",
+      "bon": "good",
+      "acceptable": "acceptable",
+      "reconditionné": "excellent",
+      "new": "new",
+      "good": "good"
+    };
+    return conditionMap[condition.toLowerCase()] || "good";
+  };
+
+  const fallbackProducts = [
     {
       id: "1",
       name: "iPhone 14 Pro Max 256GB",
@@ -113,6 +132,21 @@ export default function Products() {
     },
   ];
 
+  const products = dbProducts && dbProducts.length > 0 
+    ? dbProducts.map(p => ({
+        id: p.id,
+        name: p.name,
+        brand: p.brand,
+        price: parseFloat(p.price),
+        originalPrice: parseFloat(p.price) * 1.3,
+        condition: mapCondition(p.condition),
+        rating: 4.5,
+        reviewCount: 0,
+        image: p.imageUrl || smartphoneImg,
+        inStock: p.stock > 0,
+      }))
+    : fallbackProducts;
+
   const brands = [
     { id: 'apple', label: 'Apple', count: 89 },
     { id: 'samsung', label: 'Samsung', count: 76 },
@@ -139,7 +173,7 @@ export default function Products() {
               Tous les produits
             </h1>
             <p className="text-muted-foreground">
-              {products.length} produits disponibles
+              {isLoading ? "Chargement..." : `${products.length} produits disponibles`}
             </p>
           </div>
         </div>
