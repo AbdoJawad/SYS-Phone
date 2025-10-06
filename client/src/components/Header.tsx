@@ -1,16 +1,18 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { ShoppingCart, Search, Menu, X, Phone, MapPin, Heart, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import ThemeToggle from "./ThemeToggle";
 import { useCart } from "@/context/CartContext";
+import { cn } from "@/lib/utils";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const { cartItems, favoriteIds } = useCart();
+  const [location] = useLocation();
   
   const cartItemsCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = favoriteIds.size;
@@ -126,11 +128,22 @@ export default function Header() {
         </div>
 
         <nav className="hidden lg:flex items-center gap-1 mt-4 border-t pt-4">
-          {categories.map((category) => (
-            <Link key={category.name} href={category.href} className="px-4 py-2 rounded-md hover-elevate active-elevate-2 text-sm font-medium" data-testid={`link-category-${category.name.toLowerCase()}`}>
-              {category.name}
-            </Link>
-          ))}
+          {categories.map((category) => {
+            const isActive = location === category.href;
+            return (
+              <Link 
+                key={category.name} 
+                href={category.href} 
+                className={cn(
+                  "px-4 py-2 rounded-md hover-elevate active-elevate-2 text-sm font-medium transition-all",
+                  isActive && "bg-primary/10 text-primary backdrop-blur-sm"
+                )} 
+                data-testid={`link-category-${category.name.toLowerCase()}`}
+              >
+                {category.name}
+              </Link>
+            );
+          })}
         </nav>
       </div>
 
@@ -148,11 +161,22 @@ export default function Header() {
             </div>
             
             <nav className="flex flex-col gap-2">
-              {categories.map((category) => (
-                <Link key={category.name} href={category.href} className="block px-4 py-3 rounded-md hover-elevate active-elevate-2 text-sm font-medium" data-testid={`link-mobile-${category.name.toLowerCase()}`}>
-                  {category.name}
-                </Link>
-              ))}
+              {categories.map((category) => {
+                const isActive = location === category.href;
+                return (
+                  <Link 
+                    key={category.name} 
+                    href={category.href} 
+                    className={cn(
+                      "block px-4 py-3 rounded-md hover-elevate active-elevate-2 text-sm font-medium transition-all",
+                      isActive && "bg-primary/10 text-primary backdrop-blur-sm"
+                    )} 
+                    data-testid={`link-mobile-${category.name.toLowerCase()}`}
+                  >
+                    {category.name}
+                  </Link>
+                );
+              })}
             </nav>
           </div>
         </div>
