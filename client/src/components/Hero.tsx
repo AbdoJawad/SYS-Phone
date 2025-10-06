@@ -1,38 +1,52 @@
 import { useEffect, useState, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Shield, Zap, Package } from "lucide-react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import heroImage from "@assets/generated_images/Hero_banner_tech_devices_db97c6b3.png";
+import type { HeroSlide } from "@shared/schema";
 
-const slides = [
+const defaultSlides = [
   {
-    id: 1,
+    id: "1",
     title: "Réparation & Vente d'Appareils Électroniques",
     description: "Smartphones, ordinateurs et consoles reconditionnés de qualité. Réparation professionnelle avec garantie.",
-    image: heroImage,
+    imageUrl: heroImage,
     badge: "Basé à Nice, France",
+    order: 1,
+    isActive: true,
+    createdAt: new Date(),
   },
   {
-    id: 2,
+    id: "2",
     title: "Smartphones Reconditionnés Premium",
     description: "Découvrez notre sélection de smartphones reconditionnés testés et certifiés. Qualité garantie, prix imbattables.",
-    image: heroImage,
+    imageUrl: heroImage,
     badge: "Garantie 12 mois",
+    order: 2,
+    isActive: true,
+    createdAt: new Date(),
   },
   {
-    id: 3,
+    id: "3",
     title: "Ordinateurs & Consoles de Qualité",
     description: "MacBooks, PC portables et consoles de jeu reconditionnés. Performance et fiabilité assurées par nos experts.",
-    image: heroImage,
+    imageUrl: heroImage,
     badge: "Livraison gratuite",
+    order: 3,
+    isActive: true,
+    createdAt: new Date(),
   },
   {
-    id: 4,
+    id: "4",
     title: "Accessoires & Pièces Détachées",
     description: "Large choix d'accessoires et pièces détachées d'origine pour tous vos appareils. Qualité professionnelle garantie.",
-    image: heroImage,
+    imageUrl: heroImage,
     badge: "Pièces d'origine",
+    order: 4,
+    isActive: true,
+    createdAt: new Date(),
   },
 ];
 
@@ -44,6 +58,12 @@ export default function Hero() {
       stopOnInteraction: false,
     })
   );
+
+  const { data: slides } = useQuery<HeroSlide[]>({
+    queryKey: ["/api/hero-slides"],
+  });
+
+  const displaySlides = slides && slides.length > 0 ? slides : defaultSlides;
 
   useEffect(() => {
     if (!api) {
@@ -64,12 +84,12 @@ export default function Hero() {
         className="w-full"
       >
         <CarouselContent>
-          {slides.map((slide) => (
+          {displaySlides.map((slide) => (
             <CarouselItem key={slide.id}>
               <div className="relative overflow-hidden">
                 <div className="absolute inset-0">
                   <img
-                    src={slide.image}
+                    src={slide.imageUrl}
                     alt={slide.title}
                     className="w-full h-full object-cover"
                   />
