@@ -51,7 +51,6 @@ const defaultSlides = [
 ];
 
 export default function Hero() {
-  const [api, setApi] = useState<any>();
   const autoplay = useRef(
     Autoplay({
       delay: 5000,
@@ -65,18 +64,9 @@ export default function Hero() {
 
   const displaySlides = slides && slides.length > 0 ? slides : defaultSlides;
 
-  useEffect(() => {
-    if (!api) {
-      return;
-    }
-
-    api.plugins().autoplay?.play();
-  }, [api]);
-
   return (
     <section className="relative overflow-hidden bg-background">
       <Carousel
-        setApi={setApi}
         opts={{
           loop: true,
         }}
