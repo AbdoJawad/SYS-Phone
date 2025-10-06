@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FilterSidebar from "@/components/FilterSidebar";
@@ -14,6 +15,7 @@ import controllerImg from "@assets/generated_images/Gaming_controller_product_96
 import earbudsImg from "@assets/generated_images/Wireless_earbuds_product_7c95184d.png";
 
 export default function Products() {
+  const [location] = useLocation();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [filters, setFilters] = useState({
     categories: [] as string[],
@@ -21,6 +23,28 @@ export default function Products() {
     conditions: [] as string[],
     priceRange: [0, 2000] as [number, number],
   });
+
+  useEffect(() => {
+    const categoryMap: Record<string, string> = {
+      "/smartphones": "Smartphones",
+      "/ordinateurs": "Ordinateurs",
+      "/consoles": "Consoles",
+      "/accessoires": "Accessoires",
+    };
+
+    const category = categoryMap[location];
+    if (category) {
+      setFilters(prev => ({
+        ...prev,
+        categories: [category],
+      }));
+    } else {
+      setFilters(prev => ({
+        ...prev,
+        categories: [],
+      }));
+    }
+  }, [location]);
 
   const { data: dbProducts, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
@@ -233,6 +257,7 @@ export default function Products() {
                   brands={brands}
                   conditions={conditions}
                   priceRange={[0, 2000]}
+                  initialFilters={filters}
                   onFiltersChange={setFilters}
                 />
               </div>

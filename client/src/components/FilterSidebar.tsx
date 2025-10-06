@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -18,6 +18,12 @@ export interface FilterSidebarProps {
   brands?: FilterOption[];
   conditions?: FilterOption[];
   priceRange?: [number, number];
+  initialFilters?: {
+    categories?: string[];
+    brands?: string[];
+    conditions?: string[];
+    priceRange?: [number, number];
+  };
   onFiltersChange?: (filters: {
     categories: string[];
     brands: string[];
@@ -31,6 +37,7 @@ export default function FilterSidebar({
   brands = [],
   conditions = [],
   priceRange = [0, 20000],
+  initialFilters,
   onFiltersChange,
 }: FilterSidebarProps) {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -38,6 +45,17 @@ export default function FilterSidebar({
   const [selectedConditions, setSelectedConditions] = useState<string[]>([]);
   const [currentPriceRange, setCurrentPriceRange] = useState(priceRange);
   const [showAllBrands, setShowAllBrands] = useState(false);
+
+  useEffect(() => {
+    if (initialFilters) {
+      setSelectedCategories(initialFilters.categories || []);
+      setSelectedBrands(initialFilters.brands || []);
+      setSelectedConditions(initialFilters.conditions || []);
+      if (initialFilters.priceRange) {
+        setCurrentPriceRange(initialFilters.priceRange);
+      }
+    }
+  }, [initialFilters?.categories?.join(','), initialFilters?.brands?.join(','), initialFilters?.conditions?.join(','), initialFilters?.priceRange?.[0], initialFilters?.priceRange?.[1]]);
 
   const displayedBrands = showAllBrands ? brands : brands.slice(0, 6);
   const activeFiltersCount = selectedCategories.length + selectedBrands.length + selectedConditions.length;
