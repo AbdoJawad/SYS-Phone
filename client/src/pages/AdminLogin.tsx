@@ -25,11 +25,12 @@ export default function AdminLogin() {
         body: JSON.stringify({ username, password }),
       });
 
-      if (!response.ok) {
-        throw new Error("Invalid credentials");
+      const data = await response.json();
+      
+      if (!response.ok || data.error) {
+        throw new Error(data.error || "Invalid credentials");
       }
 
-      const data = await response.json();
       localStorage.setItem("adminUser", JSON.stringify(data));
       
       toast({
@@ -39,9 +40,10 @@ export default function AdminLogin() {
       
       navigate("/admin");
     } catch (error) {
+      console.error("Login error:", error);
       toast({
         title: "Erreur",
-        description: "Identifiants invalides",
+        description: error instanceof Error ? error.message : "Identifiants invalides",
         variant: "destructive",
       });
     } finally {
