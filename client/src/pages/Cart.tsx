@@ -10,12 +10,22 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import type { Product } from "@shared/schema";
 
+interface SparePartDB {
+  id: string;
+  name: string;
+  stockQuantity: number;
+}
+
 export default function Cart() {
   const { toast } = useToast();
   const { cartItems, removeFromCart, updateQuantity } = useCart();
 
   const { data: products } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+  });
+
+  const { data: spareParts } = useQuery<SparePartDB[]>({
+    queryKey: ["/api/spare-parts"],
   });
 
   const handleRemoveItem = (id: string, name: string) => {
@@ -32,7 +42,8 @@ export default function Cart() {
     }
 
     const product = products?.find(p => p.id === id);
-    const maxStock = product?.stock || 999;
+    const sparePart = spareParts?.find(sp => sp.id === id);
+    const maxStock = product?.stock || sparePart?.stockQuantity || 999;
 
     if (newQuantity > maxStock) {
       toast({

@@ -27,7 +27,7 @@ interface SparePartDB {
 export default function SparePartDetails() {
   const { id } = useParams();
   const [, setLocation] = useLocation();
-  const { addToCart, toggleFavorite, favoriteIds } = useCart();
+  const { addToCart, toggleFavorite, favoriteIds, cartItems } = useCart();
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
 
@@ -77,10 +77,14 @@ export default function SparePartDetails() {
     : 0;
 
   const handleAddToCart = () => {
-    if (quantity > partDB.stockQuantity) {
+    const existingItem = cartItems.find(item => item.id === partDB.id);
+    const currentCartQuantity = existingItem ? existingItem.quantity : 0;
+    const totalQuantity = currentCartQuantity + quantity;
+    
+    if (totalQuantity > partDB.stockQuantity) {
       toast({
         title: "Stock insuffisant",
-        description: `Seulement ${partDB.stockQuantity} unité${partDB.stockQuantity > 1 ? 's' : ''} disponible${partDB.stockQuantity > 1 ? 's' : ''}`,
+        description: `Seulement ${partDB.stockQuantity} unité${partDB.stockQuantity > 1 ? 's' : ''} disponible${partDB.stockQuantity > 1 ? 's' : ''}. Vous en avez déjà ${currentCartQuantity} dans votre panier.`,
         variant: "destructive",
       });
       return;
@@ -127,9 +131,9 @@ export default function SparePartDetails() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <div className="space-y-4">
-              <Card className="overflow-hidden">
+              <Card>
                 <CardContent className="p-0">
-                  <div className="relative aspect-[3/4] bg-muted">
+                  <div className="relative aspect-[3/4] bg-muted overflow-hidden rounded-lg">
                     <img
                       src={partDB.imageUrl}
                       alt={partDB.name}
@@ -137,7 +141,7 @@ export default function SparePartDetails() {
                       data-testid="img-spare-part-detail"
                     />
                     {discount > 0 && (
-                      <Badge className="absolute top-4 right-4" variant="destructive">
+                      <Badge className="absolute top-4 right-4 z-10" variant="destructive" data-testid="badge-discount">
                         -{discount}%
                       </Badge>
                     )}
