@@ -1,69 +1,30 @@
-import { useState } from "react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { ShoppingCart, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Truck, RotateCcw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import smartphoneImg from "@assets/generated_images/Smartphone_product_photo_823b41b7.png";
-import laptopImg from "@assets/generated_images/Laptop_product_photo_c0e644ad.png";
-
-interface CartItem {
-  id: string;
-  name: string;
-  brand: string;
-  price: number;
-  image: string;
-  condition: string;
-  quantity: number;
-  inStock: boolean;
-}
+import { useCart } from "@/context/CartContext";
+import { Link } from "wouter";
 
 export default function Cart() {
   const { toast } = useToast();
-  const [cartItems, setCartItems] = useState<CartItem[]>([
-    {
-      id: "cart1",
-      name: "iPhone 14 Pro Max 256GB",
-      brand: "Apple",
-      price: 899,
-      image: smartphoneImg,
-      condition: "Excellent état",
-      quantity: 1,
-      inStock: true,
-    },
-    {
-      id: "cart2",
-      name: "MacBook Pro M3 14\" 512GB",
-      brand: "Apple",
-      price: 1599,
-      image: laptopImg,
-      condition: "Comme neuf",
-      quantity: 1,
-      inStock: true,
-    },
-  ]);
+  const { cartItems, removeFromCart, updateQuantity } = useCart();
 
-  const updateQuantity = (id: string, delta: number) => {
-    setCartItems(items =>
-      items.map(item => {
-        if (item.id === id) {
-          const newQuantity = Math.max(1, item.quantity + delta);
-          return { ...item, quantity: newQuantity };
-        }
-        return item;
-      })
-    );
-  };
-
-  const removeItem = (id: string) => {
-    setCartItems(items => items.filter(item => item.id !== id));
+  const handleRemoveItem = (id: string, name: string) => {
+    removeFromCart(id);
     toast({
       title: "Produit retiré",
-      description: "Le produit a été retiré de votre panier",
+      description: `${name} a été retiré de votre panier`,
     });
+  };
+
+  const handleUpdateQuantity = (id: string, newQuantity: number) => {
+    if (newQuantity < 1) {
+      return;
+    }
+    updateQuantity(id, newQuantity);
   };
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -97,7 +58,7 @@ export default function Cart() {
                 Découvrez nos produits reconditionnés et ajoutez-les à votre panier
               </p>
               <Button asChild data-testid="button-browse-products">
-                <a href="/products">Découvrir nos produits</a>
+                <Link href="/products">Découvrir nos produits</Link>
               </Button>
             </div>
           ) : (
@@ -128,24 +89,20 @@ export default function Cart() {
                             <Button
                               size="icon"
                               variant="ghost"
-                              onClick={() => removeItem(item.id)}
+                              onClick={() => handleRemoveItem(item.id, item.name)}
                               data-testid={`button-remove-item-${item.id}`}
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </div>
 
-                          <Badge variant="outline" className="text-xs mb-3">
-                            {item.condition}
-                          </Badge>
-
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center justify-between mt-4">
                             <div className="flex items-center gap-2 border rounded-lg">
                               <Button
                                 size="icon"
                                 variant="ghost"
                                 className="h-8 w-8"
-                                onClick={() => updateQuantity(item.id, -1)}
+                                onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)}
                                 disabled={item.quantity <= 1}
                                 data-testid={`button-decrease-${item.id}`}
                               >
@@ -158,7 +115,7 @@ export default function Cart() {
                                 size="icon"
                                 variant="ghost"
                                 className="h-8 w-8"
-                                onClick={() => updateQuantity(item.id, 1)}
+                                onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)}
                                 data-testid={`button-increase-${item.id}`}
                               >
                                 <Plus className="h-3 w-3" />
