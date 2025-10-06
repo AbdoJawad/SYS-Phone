@@ -19,9 +19,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertUserSchema.parse(req.body);
       
-      const existingUser = await storage.getUserByUsername(validatedData.username);
+      const existingUser = await storage.getUserByEmail(validatedData.email);
       if (existingUser) {
-        return res.status(400).json({ error: "Nom d'utilisateur déjà pris" });
+        return res.status(400).json({ error: "Adresse e-mail déjà utilisée" });
       }
 
       const hashedPassword = await bcrypt.hash(validatedData.password, 10);
@@ -30,7 +30,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         password: hashedPassword,
       });
       req.session.userId = user.id;
-      res.json({ id: user.id, username: user.username });
+      res.json({ 
+        id: user.id, 
+        username: user.username, 
+        email: user.email, 
+        firstName: user.firstName, 
+        lastName: user.lastName 
+      });
     } catch (error) {
       res.status(400).json({ error: "Échec de l'inscription" });
     }
@@ -38,8 +44,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/login", async (req, res) => {
     try {
-      const { username, password } = req.body;
-      const user = await storage.getUserByUsername(username);
+      const { email, password } = req.body;
+      const user = await storage.getUserByEmail(email);
       
       if (!user) {
         return res.status(401).json({ error: "Identifiants invalides" });
@@ -51,7 +57,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       req.session.userId = user.id;
-      res.json({ id: user.id, username: user.username });
+      res.json({ 
+        id: user.id, 
+        username: user.username, 
+        email: user.email, 
+        firstName: user.firstName, 
+        lastName: user.lastName 
+      });
     } catch (error) {
       res.status(500).json({ error: "Échec de la connexion" });
     }
@@ -76,7 +88,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(404).json({ error: "Utilisateur non trouvé" });
     }
     
-    res.json({ id: user.id, username: user.username });
+    res.json({ 
+      id: user.id, 
+      username: user.username, 
+      email: user.email, 
+      firstName: user.firstName, 
+      lastName: user.lastName 
+    });
   });
 
   app.post("/api/appointments", async (req, res) => {
