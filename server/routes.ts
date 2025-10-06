@@ -1,15 +1,81 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import bcrypt from "bcryptjs";
 import { 
   insertAppointmentSchema, 
   insertAdminUserSchema,
+  insertUserSchema,
   insertProductSchema,
   insertOrderSchema,
   insertHeroSlideSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+
+  app.post("/api/auth/signup", async (req, res) => {
+    try {
+      const validatedData = insertUserSchema.parse(req.body);
+      
+      const existingUser = await storage.getUserByUsername(validatedData.username);
+      if (existingUser) {
+        return res.status(400).json({ error: "Nom d'utilisateur déjà pris" });
+      }
+
+      const hashedPassword = await bcrypt.hash(validatedData.password, 10);
+      const user = await storage.createUser({
+        ...validatedData,
+        password: hashedPassword,
+      });
+      req.session.userId = user.id;
+      res.json({ id: user.id, username: user.username });
+    } catch (error) {
+      res.status(400).json({ error: "Échec de l'inscription" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      const user = await storage.getUserByUsername(username);
+      
+      if (!user) {
+        return res.status(401).json({ error: "Identifiants invalides" });
+      }
+
+      const passwordMatch = await bcrypt.compare(password, user.password);
+      if (!passwordMatch) {
+        return res.status(401).json({ error: "Identifiants invalides" });
+      }
+      
+      req.session.userId = user.id;
+      res.json({ id: user.id, username: user.username });
+    } catch (error) {
+      res.status(500).json({ error: "Échec de la connexion" });
+    }
+  });
+
+  app.post("/api/auth/logout", async (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        return res.status(500).json({ error: "Échec de la déconnexion" });
+      }
+      res.json({ success: true });
+    });
+  });
+
+  app.get("/api/auth/user", async (req, res) => {
+    if (!req.session.userId) {
+      return res.status(401).json({ error: "Non authentifié" });
+    }
+    
+    const user = await storage.getUser(req.session.userId);
+    if (!user) {
+      return res.status(404).json({ error: "Utilisateur non trouvé" });
+    }
+    
+    res.json({ id: user.id, username: user.username });
+  });
 
   app.post("/api/appointments", async (req, res) => {
     try {

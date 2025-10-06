@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -9,15 +9,14 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Checkbox } from "@/components/ui/checkbox";
-import { LogIn, Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { LogIn, User, Lock, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { useAuth } from "@/context/AuthContext";
 
 const loginSchema = z.object({
-  email: z.string().email("Email invalide"),
-  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
-  rememberMe: z.boolean().default(false),
+  username: z.string().min(1, "Nom d'utilisateur requis"),
+  password: z.string().min(1, "Mot de passe requis"),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -27,27 +26,40 @@ export default function Login() {
   const [, setLocation] = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const { login, user } = useAuth();
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: "",
+      username: "",
       password: "",
-      rememberMe: false,
     },
   });
 
+  useEffect(() => {
+    if (user) {
+      setLocation("/profile");
+    }
+  }, [user, setLocation]);
+
   const onSubmit = async (data: LoginFormValues) => {
     setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      await login(data.username, data.password);
       toast({
         title: "Connexion réussie",
         description: "Bienvenue sur SYS-PHONE",
       });
       setLocation("/profile");
-    }, 1000);
+    } catch (error: any) {
+      toast({
+        title: "Erreur de connexion",
+        description: error.message || "Identifiants invalides",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -70,18 +82,18 @@ export default function Login() {
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                   <FormField
                     control={form.control}
-                    name="email"
+                    name="username"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Email</FormLabel>
+                        <FormLabel>Nom d'utilisateur</FormLabel>
                         <FormControl>
                           <div className="relative">
-                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
-                              type="email"
-                              placeholder="votre@email.com"
+                              type="text"
+                              placeholder="votre_nom"
                               className="pl-10"
-                              data-testid="input-email"
+                              data-testid="input-username"
                               {...field}
                             />
                           </div>
@@ -96,16 +108,7 @@ export default function Login() {
                     name="password"
                     render={({ field }) => (
                       <FormItem>
-                        <div className="flex items-center justify-between">
-                          <FormLabel>Mot de passe</FormLabel>
-                          <button
-                            type="button"
-                            className="text-xs text-primary hover:underline"
-                            data-testid="button-forgot-password"
-                          >
-                            Mot de passe oublié ?
-                          </button>
-                        </div>
+                        <FormLabel>Mot de passe</FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -133,25 +136,6 @@ export default function Login() {
                           </div>
                         </FormControl>
                         <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="rememberMe"
-                    render={({ field }) => (
-                      <FormItem className="flex items-center space-x-2 space-y-0">
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                            data-testid="checkbox-remember-me"
-                          />
-                        </FormControl>
-                        <FormLabel className="text-sm font-normal cursor-pointer">
-                          Se souvenir de moi
-                        </FormLabel>
                       </FormItem>
                     )}
                   />

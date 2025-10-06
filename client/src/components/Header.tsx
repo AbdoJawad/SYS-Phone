@@ -1,18 +1,22 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, Search, Menu, X, Phone, MapPin, Heart, User } from "lucide-react";
+import { ShoppingCart, Search, Menu, X, Phone, MapPin, Heart, User, LogOut, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import ThemeToggle from "./ThemeToggle";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const { cartItems, favoriteIds } = useCart();
-  const [location] = useLocation();
+  const { user, logout } = useAuth();
+  const { toast } = useToast();
+  const [location, setLocation] = useLocation();
   
   const cartItemsCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const wishlistCount = favoriteIds.size;
@@ -86,17 +90,31 @@ export default function Header() {
               )}
             </div>
 
-            <Button
-              asChild
-              size="icon"
-              variant="ghost"
-              className="hover-elevate active-elevate-2 hidden md:flex"
-              data-testid="button-account"
-            >
-              <Link href="/profile">
-                <User className="h-5 w-5" />
-              </Link>
-            </Button>
+            {user ? (
+              <Button
+                asChild
+                size="icon"
+                variant="ghost"
+                className="hover-elevate active-elevate-2 hidden md:flex"
+                data-testid="button-account"
+              >
+                <Link href="/profile">
+                  <User className="h-5 w-5" />
+                </Link>
+              </Button>
+            ) : (
+              <Button
+                asChild
+                size="icon"
+                variant="ghost"
+                className="hover-elevate active-elevate-2 hidden md:flex"
+                data-testid="button-login"
+              >
+                <Link href="/login">
+                  <LogIn className="h-5 w-5" />
+                </Link>
+              </Button>
+            )}
 
             <ThemeToggle />
 

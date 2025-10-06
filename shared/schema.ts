@@ -46,7 +46,11 @@ export const appointments = pgTable("appointments", {
   lastName: text("last_name").notNull(),
   email: text("email").notNull(),
   phone: text("phone").notNull(),
-  status: text("status").notNull().default("pending"),
+  status: text("status").notNull().default("confirmed"),
+  modificationRequest: text("modification_request"),
+  modificationStatus: text("modification_status"),
+  cancellationRequested: boolean("cancellation_requested").default(false),
+  cancellationStatus: text("cancellation_status"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
