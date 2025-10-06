@@ -4,7 +4,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Smartphone, Laptop, Tablet, Gamepad2, Wrench, Battery, Monitor, Camera, Zap } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Smartphone, Laptop, Tablet, Gamepad2, Wrench, Battery, Monitor, Camera, Zap, Calendar, Clock } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface RepairType {
   id: string;
@@ -26,6 +30,16 @@ export default function RepairBooking() {
   const [selectedBrand, setSelectedBrand] = useState<string>("");
   const [selectedModel, setSelectedModel] = useState<string>("");
   const [selectedRepair, setSelectedRepair] = useState<string>("");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [appointmentData, setAppointmentData] = useState({
+    date: "",
+    time: "",
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+  });
+  const { toast } = useToast();
 
   const devices = [
     { id: "smartphone", name: "Smartphone", icon: Smartphone },
@@ -96,6 +110,33 @@ export default function RepairBooking() {
     const brands = getCurrentBrands();
     const brand = brands.find(b => b.id === selectedBrand);
     return brand?.models || [];
+  };
+
+  const handleAppointmentSubmit = () => {
+    if (!appointmentData.date || !appointmentData.time || !appointmentData.firstName || 
+        !appointmentData.lastName || !appointmentData.email || !appointmentData.phone) {
+      toast({
+        title: "Champs manquants",
+        description: "Veuillez remplir tous les champs requis",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Rendez-vous confirmé !",
+      description: `Votre rendez-vous est prévu le ${new Date(appointmentData.date).toLocaleDateString('fr-FR')} à ${appointmentData.time}`,
+    });
+
+    setDialogOpen(false);
+    setAppointmentData({
+      date: "",
+      time: "",
+      firstName: "",
+      lastName: "",
+      email: "",
+      phone: "",
+    });
   };
 
   return (
@@ -273,7 +314,12 @@ export default function RepairBooking() {
                   </div>
                 </div>
 
-                <Button size="lg" className="w-full" data-testid="button-confirm-booking">
+                <Button 
+                  size="lg" 
+                  className="w-full" 
+                  onClick={() => setDialogOpen(true)}
+                  data-testid="button-confirm-booking"
+                >
                   Prendre rendez-vous
                 </Button>
               </CardContent>
@@ -281,6 +327,116 @@ export default function RepairBooking() {
           )}
         </div>
       </div>
+
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="sm:max-w-[500px]">
+          <DialogHeader>
+            <DialogTitle>Prendre rendez-vous</DialogTitle>
+            <DialogDescription>
+              Choisissez votre date et heure de rendez-vous et renseignez vos coordonnées
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="date">Date *</Label>
+                <div className="relative">
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="date"
+                    type="date"
+                    min={new Date().toISOString().split('T')[0]}
+                    value={appointmentData.date}
+                    onChange={(e) => setAppointmentData({ ...appointmentData, date: e.target.value })}
+                    className="pl-10"
+                    data-testid="input-appointment-date"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="time">Heure *</Label>
+                <div className="relative">
+                  <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="time"
+                    type="time"
+                    value={appointmentData.time}
+                    onChange={(e) => setAppointmentData({ ...appointmentData, time: e.target.value })}
+                    className="pl-10"
+                    data-testid="input-appointment-time"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="firstName">Prénom *</Label>
+                <Input
+                  id="firstName"
+                  placeholder="Jean"
+                  value={appointmentData.firstName}
+                  onChange={(e) => setAppointmentData({ ...appointmentData, firstName: e.target.value })}
+                  data-testid="input-first-name"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="lastName">Nom *</Label>
+                <Input
+                  id="lastName"
+                  placeholder="Dupont"
+                  value={appointmentData.lastName}
+                  onChange={(e) => setAppointmentData({ ...appointmentData, lastName: e.target.value })}
+                  data-testid="input-last-name"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="email">Email *</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="jean.dupont@exemple.com"
+                value={appointmentData.email}
+                onChange={(e) => setAppointmentData({ ...appointmentData, email: e.target.value })}
+                data-testid="input-email"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="phone">Téléphone *</Label>
+              <Input
+                id="phone"
+                type="tel"
+                placeholder="+33 6 12 34 56 78"
+                value={appointmentData.phone}
+                onChange={(e) => setAppointmentData({ ...appointmentData, phone: e.target.value })}
+                data-testid="input-phone"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button 
+              variant="outline" 
+              onClick={() => setDialogOpen(false)}
+              data-testid="button-cancel-appointment"
+            >
+              Annuler
+            </Button>
+            <Button 
+              onClick={handleAppointmentSubmit}
+              data-testid="button-submit-appointment"
+            >
+              Confirmer le rendez-vous
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
