@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Shield, Zap, Package } from "lucide-react";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
@@ -38,6 +38,20 @@ const slides = [
 
 export default function Hero() {
   const [api, setApi] = useState<any>();
+  const autoplay = useRef(
+    Autoplay({
+      delay: 5000,
+      stopOnInteraction: false,
+    })
+  );
+
+  useEffect(() => {
+    if (!api) {
+      return;
+    }
+
+    api.plugins().autoplay?.play();
+  }, [api]);
 
   return (
     <section className="relative overflow-hidden bg-background">
@@ -46,11 +60,7 @@ export default function Hero() {
         opts={{
           loop: true,
         }}
-        plugins={[
-          Autoplay({
-            delay: 5000,
-          }),
-        ]}
+        plugins={[autoplay.current]}
         className="w-full"
       >
         <CarouselContent>
