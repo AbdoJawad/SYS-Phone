@@ -11,6 +11,8 @@ import { Smartphone, Laptop, Tablet, Gamepad2, Wrench, Battery, Monitor, Camera,
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useAuth } from "@/context/AuthContext";
+import { useLocation } from "wouter";
 
 interface RepairType {
   id: string;
@@ -42,6 +44,8 @@ export default function RepairBooking() {
     phone: "",
   });
   const { toast } = useToast();
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
 
   const devices = [
     { id: "smartphone", name: "Smartphone", icon: Smartphone },
@@ -120,7 +124,9 @@ export default function RepairBooking() {
       return response.json();
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/appointments/user/hardcoded-user-id"] });
+      if (user) {
+        queryClient.invalidateQueries({ queryKey: ["/api/appointments/user", user.id] });
+      }
 
       toast({
         title: "Rendez-vous confirmé !",
@@ -146,7 +152,23 @@ export default function RepairBooking() {
     },
   });
 
+  const handleBookingClick = () => {
+    if (!user) {
+      toast({
+        title: "Connexion requise",
+        description: "Veuillez vous connecter pour prendre rendez-vous",
+      });
+      setLocation("/login");
+      return;
+    }
+    setDialogOpen(true);
+  };
+
   const handleAppointmentSubmit = () => {
+    if (!user) {
+      return;
+    }
+
     if (!appointmentData.date || !appointmentData.time || !appointmentData.firstName || 
         !appointmentData.lastName || !appointmentData.email || !appointmentData.phone) {
       toast({
@@ -163,7 +185,7 @@ export default function RepairBooking() {
     const repairPrice = repairTypes.find(r => r.id === selectedRepair)?.price || "";
 
     createAppointmentMutation.mutate({
-      userId: "hardcoded-user-id",
+      userId: user.id,
       device: deviceName,
       brand: brandName,
       model: selectedModel,
@@ -175,7 +197,7 @@ export default function RepairBooking() {
       lastName: appointmentData.lastName,
       email: appointmentData.email,
       phone: appointmentData.phone,
-      status: "pending",
+      status: "confirmed",
     });
   };
 
@@ -357,7 +379,7 @@ export default function RepairBooking() {
                 <Button 
                   size="lg" 
                   className="w-full" 
-                  onClick={() => setDialogOpen(true)}
+                  onClick={handleBookingClick}
                   data-testid="button-confirm-booking"
                 >
                   Prendre rendez-vous
