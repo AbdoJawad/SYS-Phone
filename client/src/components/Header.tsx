@@ -80,9 +80,9 @@ export default function Header() {
                 </Link>
               </Button>
               {wishlistCount > 0 && (
-                <Badge className="absolute top-0 right-0 h-5 w-5 flex items-center justify-center p-0 text-xs pointer-events-none">
+                <span className="absolute -top-1 -right-1 text-xs font-bold text-primary pointer-events-none">
                   {wishlistCount}
-                </Badge>
+                </span>
               )}
             </div>
 
@@ -113,9 +113,9 @@ export default function Header() {
                 </Link>
               </Button>
               {cartItemsCount > 0 && (
-                <Badge className="absolute top-0 right-0 h-5 w-5 flex items-center justify-center p-0 text-xs pointer-events-none">
+                <span className="absolute -top-1 -right-1 text-xs font-bold text-primary pointer-events-none">
                   {cartItemsCount}
-                </Badge>
+                </span>
               )}
             </div>
 
