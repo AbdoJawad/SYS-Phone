@@ -8,7 +8,21 @@ import { Button } from "@/components/ui/button";
 import { Heart, ShoppingCart, ArrowLeft, Star } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/hooks/use-toast";
-import { spareParts } from "@shared/spare-parts-data";
+import { useQuery } from "@tanstack/react-query";
+
+interface SparePartDB {
+  id: string;
+  name: string;
+  category: string;
+  type: string;
+  imageUrl: string;
+  price: string;
+  originalPrice?: string;
+  compatibility: string;
+  inStock: boolean;
+  stockQuantity: number;
+  description: string;
+}
 
 export default function SparePartDetails() {
   const { id } = useParams();
@@ -17,9 +31,26 @@ export default function SparePartDetails() {
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
 
-  const part = spareParts.find(p => p.id === id);
+  const { data: partDB, isLoading } = useQuery<SparePartDB>({
+    queryKey: ["/api/spare-parts", id],
+    enabled: !!id,
+  });
 
-  if (!part) {
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p>Chargement...</p>
+          </div>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!partDB) {
     return (
       <div className="min-h-screen flex flex-col">
         <Header />
@@ -36,36 +67,40 @@ export default function SparePartDetails() {
     );
   }
 
-  const isFavorite = favoriteIds.has(part.id);
-  const discount = part.originalPrice 
-    ? Math.round(((part.originalPrice - part.price) / part.originalPrice) * 100) 
+  const price = parseFloat(partDB.price);
+  const originalPrice = partDB.originalPrice ? parseFloat(partDB.originalPrice) : undefined;
+  const compatibility = partDB.compatibility.split(",").map(s => s.trim());
+  
+  const isFavorite = favoriteIds.has(partDB.id);
+  const discount = originalPrice 
+    ? Math.round(((originalPrice - price) / originalPrice) * 100) 
     : 0;
 
   const handleAddToCart = () => {
     addToCart({
-      id: part.id,
-      name: part.name,
-      price: part.price,
-      imageUrl: part.imageUrl,
-      category: part.category,
+      id: partDB.id,
+      name: partDB.name,
+      price: price,
+      imageUrl: partDB.imageUrl,
+      category: partDB.category,
       brand: "Generic",
       condition: "new",
-      stock: 10,
+      stock: partDB.stockQuantity,
     }, quantity);
     
     toast({
       title: "Ajouté au panier",
-      description: `${quantity}x ${part.name} ajouté${quantity > 1 ? 's' : ''} à votre panier`,
+      description: `${quantity}x ${partDB.name} ajouté${quantity > 1 ? 's' : ''} à votre panier`,
     });
   };
 
   const handleToggleFavorite = () => {
-    toggleFavorite(part.id);
+    toggleFavorite(partDB.id);
     toast({
       title: isFavorite ? "Retiré des favoris" : "Ajouté aux favoris",
       description: isFavorite 
-        ? `${part.name} a été retiré de vos favoris`
-        : `${part.name} a été ajouté à vos favoris`,
+        ? `${partDB.name} a été retiré de vos favoris`
+        : `${partDB.name} a été ajouté à vos favoris`,
     });
   };
 
@@ -90,16 +125,11 @@ export default function SparePartDetails() {
                 <CardContent className="p-0">
                   <div className="relative aspect-[3/4] bg-muted">
                     <img
-                      src={part.imageUrl}
-                      alt={part.name}
+                      src={partDB.imageUrl}
+                      alt={partDB.name}
                       className="w-full h-full object-cover"
                       data-testid="img-spare-part-detail"
                     />
-                    {part.popular && (
-                      <Badge className="absolute top-4 left-4" variant="secondary">
-                        Populaire
-                      </Badge>
-                    )}
                     {discount > 0 && (
                       <Badge className="absolute top-4 right-4" variant="destructive">
                         -{discount}%
@@ -113,10 +143,10 @@ export default function SparePartDetails() {
             <div className="space-y-6">
               <div>
                 <Badge variant="outline" className="mb-3">
-                  {part.category} - {part.type}
+                  {partDB.category} - {partDB.type}
                 </Badge>
                 <h1 className="text-3xl font-bold mb-4" data-testid="text-spare-part-name">
-                  {part.name}
+                  {partDB.name}
                 </h1>
 
                 <div className="flex items-center gap-2 mb-4">
@@ -125,7 +155,7 @@ export default function SparePartDetails() {
                       <Star
                         key={i}
                         className={`h-5 w-5 ${
-                          i < Math.floor(part.rating)
+                          i < 4
                             ? "text-chart-4 fill-chart-4"
                             : "text-muted stroke-muted"
                         }`}
@@ -133,16 +163,16 @@ export default function SparePartDetails() {
                     ))}
                   </div>
                   <span className="text-sm text-muted-foreground">
-                    {part.rating} ({part.reviewCount} avis)
+                    4.5 (150+ avis)
                   </span>
                 </div>
 
-                <p className="text-muted-foreground mb-6">{part.description}</p>
+                <p className="text-muted-foreground mb-6">{partDB.description}</p>
 
                 <div className="mb-6">
                   <h3 className="font-semibold mb-2">Compatibilité</h3>
                   <div className="flex flex-wrap gap-2">
-                    {part.compatibility.map((device, index) => (
+                    {compatibility.map((device, index) => (
                       <Badge key={index} variant="secondary">
                         {device}
                       </Badge>
@@ -156,23 +186,23 @@ export default function SparePartDetails() {
                   <div className="space-y-4">
                     <div className="flex items-baseline gap-3">
                       <span className="text-3xl font-bold" data-testid="text-spare-part-price">
-                        {part.price}€
+                        {price}€
                       </span>
-                      {part.originalPrice && (
+                      {originalPrice && (
                         <span className="text-xl text-muted-foreground line-through">
-                          {part.originalPrice}€
+                          {originalPrice}€
                         </span>
                       )}
                     </div>
 
                     <div className="flex items-center gap-3">
-                      {part.inStock ? (
+                      {partDB.inStock ? (
                         <Badge className="bg-chart-2 text-white">En stock</Badge>
                       ) : (
                         <Badge variant="secondary">Rupture de stock</Badge>
                       )}
                       <span className="text-sm text-muted-foreground" data-testid="text-stock-quantity">
-                        {part.stockQuantity} unité{part.stockQuantity > 1 ? 's' : ''} disponible{part.stockQuantity > 1 ? 's' : ''}
+                        {partDB.stockQuantity} unité{partDB.stockQuantity > 1 ? 's' : ''} disponible{partDB.stockQuantity > 1 ? 's' : ''}
                       </span>
                     </div>
 
@@ -183,7 +213,7 @@ export default function SparePartDetails() {
                           variant="outline"
                           size="icon"
                           onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                          disabled={!part.inStock}
+                          disabled={!partDB.inStock}
                           data-testid="button-decrease-quantity"
                         >
                           -
@@ -195,7 +225,7 @@ export default function SparePartDetails() {
                           variant="outline"
                           size="icon"
                           onClick={() => setQuantity(quantity + 1)}
-                          disabled={!part.inStock}
+                          disabled={!partDB.inStock}
                           data-testid="button-increase-quantity"
                         >
                           +
@@ -207,7 +237,7 @@ export default function SparePartDetails() {
                       <Button
                         className="flex-1"
                         onClick={handleAddToCart}
-                        disabled={!part.inStock}
+                        disabled={!partDB.inStock}
                         data-testid="button-add-to-cart"
                       >
                         <ShoppingCart className="h-4 w-4 mr-2" />

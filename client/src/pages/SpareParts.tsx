@@ -12,6 +12,21 @@ import { Separator } from "@/components/ui/separator";
 import { SlidersHorizontal, Cpu, Battery, Monitor, Camera, HardDrive, MemoryStick, Gamepad } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery } from "@tanstack/react-query";
+
+interface SparePartDB {
+  id: string;
+  name: string;
+  category: string;
+  type: string;
+  imageUrl: string;
+  price: string;
+  originalPrice?: string;
+  compatibility: string;
+  inStock: boolean;
+  stockQuantity: number;
+  description: string;
+}
 
 interface SparePart {
   id: string;
@@ -29,6 +44,17 @@ interface SparePart {
   popular?: boolean;
 }
 
+const typeIconMap: Record<string, any> = {
+  "Écran": Monitor,
+  "Batterie": Battery,
+  "Connecteur": Cpu,
+  "Caméra": Camera,
+  "Châssis": HardDrive,
+  "Bouton": Cpu,
+  "Haut-parleur": Cpu,
+  "Vibreur": Cpu,
+};
+
 export default function SpareParts() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
@@ -37,7 +63,27 @@ export default function SpareParts() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
 
-  const spareParts: SparePart[] = [
+  const { data: sparePartsDB, isLoading } = useQuery<SparePartDB[]>({
+    queryKey: ["/api/spare-parts"],
+  });
+
+  const spareParts: SparePart[] = (sparePartsDB || []).map((part, index) => ({
+    id: part.id,
+    name: part.name,
+    category: part.category,
+    type: part.type,
+    icon: typeIconMap[part.type] || Monitor,
+    imageUrl: part.imageUrl,
+    price: parseFloat(part.price),
+    originalPrice: part.originalPrice ? parseFloat(part.originalPrice) : undefined,
+    compatibility: part.compatibility.split(",").map(s => s.trim()),
+    inStock: part.inStock,
+    rating: 4.5 + Math.random() * 0.4,
+    reviewCount: Math.floor(100 + Math.random() * 200),
+    popular: index < 3,
+  }));
+
+  const oldSpareParts_unused: SparePart[] = [
     {
       id: "sp1",
       name: "Écran LCD iPhone 13/14",
