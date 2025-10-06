@@ -12,10 +12,7 @@ const defaultSlides = [
     id: "1",
     title: "Réparation & Vente d'Appareils Électroniques",
     description: "Smartphones, ordinateurs et consoles reconditionnés de qualité. Réparation professionnelle avec garantie.",
-    imageUrl1: heroImage,
-    imageUrl2: null,
-    imageUrl3: null,
-    imageUrl4: null,
+    imageUrl: heroImage,
     badge: "Basé à Nice, France",
     order: 1,
     isActive: true,
@@ -25,10 +22,7 @@ const defaultSlides = [
     id: "2",
     title: "Smartphones Reconditionnés Premium",
     description: "Découvrez notre sélection de smartphones reconditionnés testés et certifiés. Qualité garantie, prix imbattables.",
-    imageUrl1: heroImage,
-    imageUrl2: null,
-    imageUrl3: null,
-    imageUrl4: null,
+    imageUrl: heroImage,
     badge: "Garantie 12 mois",
     order: 2,
     isActive: true,
@@ -38,10 +32,7 @@ const defaultSlides = [
     id: "3",
     title: "Ordinateurs & Consoles de Qualité",
     description: "MacBooks, PC portables et consoles de jeu reconditionnés. Performance et fiabilité assurées par nos experts.",
-    imageUrl1: heroImage,
-    imageUrl2: null,
-    imageUrl3: null,
-    imageUrl4: null,
+    imageUrl: heroImage,
     badge: "Livraison gratuite",
     order: 3,
     isActive: true,
@@ -51,10 +42,7 @@ const defaultSlides = [
     id: "4",
     title: "Accessoires & Pièces Détachées",
     description: "Large choix d'accessoires et pièces détachées d'origine pour tous vos appareils. Qualité professionnelle garantie.",
-    imageUrl1: heroImage,
-    imageUrl2: null,
-    imageUrl3: null,
-    imageUrl4: null,
+    imageUrl: heroImage,
     badge: "Pièces d'origine",
     order: 4,
     isActive: true,
@@ -101,7 +89,7 @@ export default function Hero() {
               <div className="relative overflow-hidden">
                 <div className="absolute inset-0">
                   <img
-                    src={slide.imageUrl1}
+                    src={slide.imageUrl}
                     alt={slide.title}
                     className="w-full h-full object-cover"
                   />

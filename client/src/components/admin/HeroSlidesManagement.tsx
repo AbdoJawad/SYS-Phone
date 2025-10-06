@@ -21,10 +21,7 @@ export default function HeroSlidesManagement() {
     title: "",
     description: "",
     badge: "",
-    imageUrl1: "",
-    imageUrl2: "",
-    imageUrl3: "",
-    imageUrl4: "",
+    imageUrl: "",
     order: "1",
     isActive: true,
   });
@@ -75,10 +72,7 @@ export default function HeroSlidesManagement() {
       title: "",
       description: "",
       badge: "",
-      imageUrl1: "",
-      imageUrl2: "",
-      imageUrl3: "",
-      imageUrl4: "",
+      imageUrl: "",
       order: "1",
       isActive: true,
     });
@@ -104,10 +98,7 @@ export default function HeroSlidesManagement() {
       title: slide.title,
       description: slide.description,
       badge: slide.badge,
-      imageUrl1: slide.imageUrl1,
-      imageUrl2: slide.imageUrl2 || "",
-      imageUrl3: slide.imageUrl3 || "",
-      imageUrl4: slide.imageUrl4 || "",
+      imageUrl: slide.imageUrl,
       order: slide.order.toString(),
       isActive: slide.isActive,
     });
@@ -179,51 +170,15 @@ export default function HeroSlidesManagement() {
                 </div>
               </div>
 
-              <div className="space-y-4">
-                <Label>URLs des images</Label>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="imageUrl1">Image 1 (Principale)</Label>
-                    <Input
-                      id="imageUrl1"
-                      data-testid="input-slide-image1"
-                      value={formData.imageUrl1}
-                      onChange={(e) => setFormData({ ...formData, imageUrl1: e.target.value })}
-                      required
-                      placeholder="URL de l'image 1"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="imageUrl2">Image 2</Label>
-                    <Input
-                      id="imageUrl2"
-                      data-testid="input-slide-image2"
-                      value={formData.imageUrl2}
-                      onChange={(e) => setFormData({ ...formData, imageUrl2: e.target.value })}
-                      placeholder="URL de l'image 2"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="imageUrl3">Image 3</Label>
-                    <Input
-                      id="imageUrl3"
-                      data-testid="input-slide-image3"
-                      value={formData.imageUrl3}
-                      onChange={(e) => setFormData({ ...formData, imageUrl3: e.target.value })}
-                      placeholder="URL de l'image 3"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="imageUrl4">Image 4</Label>
-                    <Input
-                      id="imageUrl4"
-                      data-testid="input-slide-image4"
-                      value={formData.imageUrl4}
-                      onChange={(e) => setFormData({ ...formData, imageUrl4: e.target.value })}
-                      placeholder="URL de l'image 4"
-                    />
-                  </div>
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="imageUrl">URL de l'image</Label>
+                <Input
+                  id="imageUrl"
+                  data-testid="input-slide-image"
+                  value={formData.imageUrl}
+                  onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                  required
+                />
               </div>
 
               <div className="flex items-center space-x-2">
@@ -338,47 +293,14 @@ export default function HeroSlidesManagement() {
                             </div>
                           </div>
 
-                          <div className="space-y-4">
-                            <Label>URLs des images</Label>
-                            <div className="grid grid-cols-2 gap-4">
-                              <div className="space-y-2">
-                                <Label htmlFor="edit-imageUrl1">Image 1 (Principale)</Label>
-                                <Input
-                                  id="edit-imageUrl1"
-                                  value={formData.imageUrl1}
-                                  onChange={(e) => setFormData({ ...formData, imageUrl1: e.target.value })}
-                                  required
-                                  placeholder="URL de l'image 1"
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <Label htmlFor="edit-imageUrl2">Image 2</Label>
-                                <Input
-                                  id="edit-imageUrl2"
-                                  value={formData.imageUrl2}
-                                  onChange={(e) => setFormData({ ...formData, imageUrl2: e.target.value })}
-                                  placeholder="URL de l'image 2"
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <Label htmlFor="edit-imageUrl3">Image 3</Label>
-                                <Input
-                                  id="edit-imageUrl3"
-                                  value={formData.imageUrl3}
-                                  onChange={(e) => setFormData({ ...formData, imageUrl3: e.target.value })}
-                                  placeholder="URL de l'image 3"
-                                />
-                              </div>
-                              <div className="space-y-2">
-                                <Label htmlFor="edit-imageUrl4">Image 4</Label>
-                                <Input
-                                  id="edit-imageUrl4"
-                                  value={formData.imageUrl4}
-                                  onChange={(e) => setFormData({ ...formData, imageUrl4: e.target.value })}
-                                  placeholder="URL de l'image 4"
-                                />
-                              </div>
-                            </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="edit-imageUrl">URL de l'image</Label>
+                            <Input
+                              id="edit-imageUrl"
+                              value={formData.imageUrl}
+                              onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                              required
+                            />
                           </div>
 
                           <div className="flex items-center space-x-2">
