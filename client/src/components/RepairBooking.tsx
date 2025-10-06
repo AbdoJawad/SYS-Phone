@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Smartphone, Laptop, Tablet, Gamepad2, Wrench, Battery, Monitor, Camera, Zap, Calendar, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface RepairType {
   id: string;
@@ -120,6 +120,8 @@ export default function RepairBooking() {
       return response.json();
     },
     onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments/user/hardcoded-user-id"] });
+
       toast({
         title: "Rendez-vous confirmé !",
         description: `Votre rendez-vous est prévu le ${new Date(appointmentData.date).toLocaleDateString('fr-FR')} à ${appointmentData.time}`,
