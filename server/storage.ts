@@ -6,10 +6,11 @@ import {
   type Order, type InsertOrder,
   type HeroSlide, type InsertHeroSlide,
   type SparePart, type InsertSparePart,
-  users, appointments, adminUsers, products, orders, heroSlides, spareParts
+  type Review, type InsertReview,
+  users, appointments, adminUsers, products, orders, heroSlides, spareParts, reviews
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, avg, count, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -51,6 +52,10 @@ export interface IStorage {
   getAllSpareParts(): Promise<SparePart[]>;
   updateSparePart(id: string, data: Partial<SparePart>): Promise<SparePart | undefined>;
   deleteSparePart(id: string): Promise<boolean>;
+  
+  createReview(review: InsertReview): Promise<Review>;
+  getReviewsByProductId(productId: string): Promise<(Review & { user: User })[]>;
+  getProductRating(productId: string): Promise<{ averageRating: number; totalReviews: number }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -254,6 +259,46 @@ export class DatabaseStorage implements IStorage {
   async deleteSparePart(id: string): Promise<boolean> {
     const result = await db.delete(spareParts).where(eq(spareParts.id, id));
     return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  async createReview(insertReview: InsertReview): Promise<Review> {
+    const [review] = await db
+      .insert(reviews)
+      .values(insertReview)
+      .returning();
+    return review;
+  }
+
+  async getReviewsByProductId(productId: string): Promise<(Review & { user: User })[]> {
+    const result = await db
+      .select({
+        review: reviews,
+        user: users,
+      })
+      .from(reviews)
+      .innerJoin(users, eq(reviews.userId, users.id))
+      .where(eq(reviews.productId, productId))
+      .orderBy(desc(reviews.createdAt));
+
+    return result.map(r => ({
+      ...r.review,
+      user: r.user,
+    }));
+  }
+
+  async getProductRating(productId: string): Promise<{ averageRating: number; totalReviews: number }> {
+    const [result] = await db
+      .select({
+        averageRating: avg(reviews.rating),
+        totalReviews: count(reviews.id),
+      })
+      .from(reviews)
+      .where(eq(reviews.productId, productId));
+
+    return {
+      averageRating: result.averageRating ? parseFloat(result.averageRating) : 0,
+      totalReviews: result.totalReviews ? Number(result.totalReviews) : 0,
+    };
   }
 }
 
