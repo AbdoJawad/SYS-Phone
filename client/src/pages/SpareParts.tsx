@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,6 +35,7 @@ export default function SpareParts() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const { addToCart } = useCart();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const spareParts: SparePart[] = [
     {
@@ -594,7 +596,11 @@ export default function SpareParts() {
                     data-testid={`card-spare-part-${part.id}`}
                   >
                     <CardContent className="p-0">
-                      <div className="relative aspect-video overflow-hidden bg-muted">
+                      <div 
+                        className="relative aspect-[3/4] overflow-hidden bg-muted cursor-pointer"
+                        onClick={() => setLocation(`/spare-part/${part.id}`)}
+                        data-testid={`link-spare-part-${part.id}`}
+                      >
                         <img
                           src={part.imageUrl}
                           alt={part.name}

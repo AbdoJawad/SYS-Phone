@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "lucide-react";
 import ProductsManagement from "@/components/admin/ProductsManagement";
+import SparePartsManagement from "@/components/admin/SparePartsManagement";
 import AppointmentsManagement from "@/components/admin/AppointmentsManagement";
 import OrdersManagement from "@/components/admin/OrdersManagement";
 import HeroSlidesManagement from "@/components/admin/HeroSlidesManagement";
@@ -52,9 +53,12 @@ export default function AdminDashboard() {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs defaultValue="products" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="products" data-testid="tab-products">
               Produits
+            </TabsTrigger>
+            <TabsTrigger value="spare-parts" data-testid="tab-spare-parts">
+              Pièces détachées
             </TabsTrigger>
             <TabsTrigger value="appointments" data-testid="tab-appointments">
               Rendez-vous
@@ -72,6 +76,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="products">
             <ProductsManagement />
+          </TabsContent>
+
+          <TabsContent value="spare-parts">
+            <SparePartsManagement />
           </TabsContent>
 
           <TabsContent value="appointments">

@@ -11,6 +11,7 @@ import Products from "@/pages/Products";
 import ProductDetails from "@/pages/ProductDetails";
 import Reparation from "@/pages/Reparation";
 import SpareParts from "@/pages/SpareParts";
+import SparePartDetails from "@/pages/SparePartDetails";
 import Favorites from "@/pages/Favorites";
 import Cart from "@/pages/Cart";
 import Login from "@/pages/Login";
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/accessoires" component={Products} />
       <Route path="/reparation" component={Reparation} />
       <Route path="/pieces-detachees" component={SpareParts} />
+      <Route path="/spare-part/:id" component={SparePartDetails} />
       <Route path="/favorites" component={Favorites} />
       <Route path="/cart" component={Cart} />
       <Route path="/login" component={Login} />
