@@ -23,10 +23,14 @@ import {
   CheckCircle,
   FileText,
   Download,
+  CalendarCheck,
+  Clock,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import smartphoneImg from "@assets/generated_images/Smartphone_product_photo_823b41b7.png";
+import { useQuery } from "@tanstack/react-query";
+import type { Appointment } from "@shared/schema";
 
 interface Order {
   id: string;
@@ -79,6 +83,10 @@ export default function Profile() {
     city: "Paris",
     postalCode: "75001",
     country: "France",
+  });
+
+  const { data: appointments = [], isLoading: appointmentsLoading } = useQuery<Appointment[]>({
+    queryKey: ["/api/appointments/user/hardcoded-user-id"],
   });
 
   const orders: Order[] = [
@@ -269,7 +277,7 @@ SYS-PHONE - contact@sys-phone.ma
 
         <div className="container mx-auto px-4 py-12">
           <Tabs defaultValue="orders" className="space-y-8">
-            <TabsList className="grid w-full grid-cols-2 md:grid-cols-4 max-w-3xl">
+            <TabsList className="grid w-full grid-cols-2 md:grid-cols-5 max-w-4xl">
               <TabsTrigger value="orders" className="gap-2" data-testid="tab-orders">
                 <Package className="h-4 w-4" />
                 Commandes
@@ -281,6 +289,10 @@ SYS-PHONE - contact@sys-phone.ma
               <TabsTrigger value="account" className="gap-2" data-testid="tab-account">
                 <Settings className="h-4 w-4" />
                 Mon compte
+              </TabsTrigger>
+              <TabsTrigger value="appointments" className="gap-2" data-testid="tab-appointments">
+                <CalendarCheck className="h-4 w-4" />
+                Rendez-vous
               </TabsTrigger>
               <TabsTrigger value="wishlist" className="gap-2" data-testid="tab-wishlist">
                 <Heart className="h-4 w-4" />
@@ -447,6 +459,102 @@ SYS-PHONE - contact@sys-phone.ma
                                 <span className="text-xl font-bold text-primary">
                                   {invoice.total.toFixed(2)}€
                                 </span>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="appointments" className="space-y-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Mes rendez-vous</CardTitle>
+                  <CardDescription>
+                    Consultez vos rendez-vous de réparation
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {appointmentsLoading ? (
+                    <div className="text-center py-12">
+                      <p className="text-muted-foreground">Chargement...</p>
+                    </div>
+                  ) : appointments.length === 0 ? (
+                    <div className="text-center py-12">
+                      <CalendarCheck className="h-16 w-16 mx-auto mb-4 text-muted-foreground/30" />
+                      <h3 className="text-lg font-semibold mb-2">Aucun rendez-vous</h3>
+                      <p className="text-muted-foreground mb-4">
+                        Vous n'avez pas encore de rendez-vous de réparation
+                      </p>
+                      <Button onClick={() => setLocation("/reparation")} data-testid="button-book-repair">
+                        Prendre rendez-vous
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {appointments.map((appointment) => (
+                        <Card key={appointment.id} data-testid={`card-appointment-${appointment.id}`}>
+                          <CardContent className="p-6">
+                            <div className="flex justify-between items-start mb-4">
+                              <div>
+                                <div className="flex items-center gap-3 mb-1">
+                                  <CalendarCheck className="h-5 w-5 text-primary" />
+                                  <h3 className="font-semibold">{appointment.device} - {appointment.brand}</h3>
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                  {appointment.model}
+                                </p>
+                              </div>
+                              <Badge 
+                                variant={appointment.status === "pending" ? "outline" : "default"}
+                                data-testid={`badge-status-${appointment.id}`}
+                              >
+                                {appointment.status === "pending" ? "En attente" : "Confirmé"}
+                              </Badge>
+                            </div>
+
+                            <Separator className="my-4" />
+
+                            <div className="space-y-3">
+                              <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Type de réparation:</span>
+                                <span className="font-medium">{appointment.repairType}</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Prix:</span>
+                                <span className="font-medium">{appointment.repairPrice}</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Date:</span>
+                                <span className="font-medium">
+                                  {new Date(appointment.appointmentDate).toLocaleDateString('fr-FR')}
+                                </span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Heure:</span>
+                                <span className="font-medium">{appointment.appointmentTime}</span>
+                              </div>
+                            </div>
+
+                            <Separator className="my-4" />
+
+                            <div className="space-y-2">
+                              <h4 className="font-semibold text-sm">Informations de contact</h4>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Nom:</span>
+                                <span>{appointment.firstName} {appointment.lastName}</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Email:</span>
+                                <span>{appointment.email}</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Téléphone:</span>
+                                <span>{appointment.phone}</span>
                               </div>
                             </div>
                           </CardContent>
