@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -19,12 +20,13 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import type { Product } from "@shared/schema";
 import smartphoneImg from "@assets/generated_images/Smartphone_product_photo_823b41b7.png";
 import laptopImg from "@assets/generated_images/Laptop_product_photo_c0e644ad.png";
 import controllerImg from "@assets/generated_images/Gaming_controller_product_967eb49c.png";
 import earbudsImg from "@assets/generated_images/Wireless_earbuds_product_7c95184d.png";
 
-const allProducts = [
+const fallbackProducts = [
   {
     id: "1",
     name: "iPhone 14 Pro Max 256GB",
@@ -126,15 +128,58 @@ const conditionLabels = {
   acceptable: { label: "Acceptable", color: "bg-muted text-muted-foreground" },
 };
 
+const mapCondition = (condition: string): "new" | "excellent" | "good" | "acceptable" => {
+  const conditionMap: Record<string, "new" | "excellent" | "good" | "acceptable"> = {
+    "neuf": "new",
+    "excellent": "excellent",
+    "bon": "good",
+    "acceptable": "acceptable",
+    "reconditionné": "excellent",
+    "new": "new",
+    "good": "good"
+  };
+  return conditionMap[condition.toLowerCase()] || "good";
+};
+
 export default function ProductDetails() {
   const [, params] = useRoute("/product/:id");
+  const [, setLocation] = useLocation();
   const { addToCart, toggleFavorite, isFavorite } = useCart();
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   const productId = params?.id || "1";
-  const product = allProducts.find((p) => p.id === productId) || allProducts[0];
+
+  const { data: dbProducts, isLoading } = useQuery<Product[]>({
+    queryKey: ["/api/products"],
+  });
+
+  const dbProduct = dbProducts?.find((p) => p.id === productId);
+  
+  const product = dbProduct
+    ? {
+        id: dbProduct.id,
+        name: dbProduct.name,
+        brand: dbProduct.brand,
+        price: parseFloat(dbProduct.price),
+        originalPrice: parseFloat(dbProduct.price) * 1.3,
+        condition: mapCondition(dbProduct.condition),
+        rating: 4.5,
+        reviewCount: 0,
+        image: dbProduct.imageUrl || smartphoneImg,
+        images: [dbProduct.imageUrl || smartphoneImg],
+        inStock: dbProduct.stock > 0,
+        description: dbProduct.description,
+        specs: [
+          { label: "Catégorie", value: dbProduct.category },
+          { label: "Marque", value: dbProduct.brand },
+          { label: "Condition", value: dbProduct.condition },
+          { label: "Stock disponible", value: dbProduct.stock.toString() },
+        ],
+      }
+    : fallbackProducts.find((p) => p.id === productId) || fallbackProducts[0];
+
   const isProductFavorite = isFavorite(product.id);
   const productImages = product.images || [product.image];
 
@@ -166,6 +211,18 @@ export default function ProductDetails() {
         : `${product.name} a été ajouté à vos favoris`,
     });
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1 flex items-center justify-center">
+          <p className="text-muted-foreground">Chargement du produit...</p>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex flex-col">
