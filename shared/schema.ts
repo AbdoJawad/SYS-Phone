@@ -149,3 +149,25 @@ export const insertSparePartSchema = createInsertSchema(spareParts).omit({
 
 export type InsertSparePart = z.infer<typeof insertSparePartSchema>;
 export type SparePart = typeof spareParts.$inferSelect;
+
+export const reviews = pgTable("reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  productId: varchar("product_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  rating: integer("rating").notNull(),
+  comment: text("comment").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertReviewSchema = createInsertSchema(reviews)
+  .omit({
+    id: true,
+    createdAt: true,
+  })
+  .extend({
+    rating: z.number().min(1).max(5),
+    comment: z.string().min(10, "Le commentaire doit contenir au moins 10 caractères"),
+  });
+
+export type InsertReview = z.infer<typeof insertReviewSchema>;
+export type Review = typeof reviews.$inferSelect;
