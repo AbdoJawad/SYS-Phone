@@ -58,6 +58,15 @@ export class MemStorage implements IStorage {
     this.products = new Map();
     this.orders = new Map();
     this.heroSlides = new Map();
+    
+    const defaultAdminId = randomUUID();
+    const defaultAdmin: AdminUser = {
+      id: defaultAdminId,
+      username: "admin",
+      password: "admin123",
+      createdAt: new Date(),
+    };
+    this.adminUsers.set(defaultAdminId, defaultAdmin);
   }
 
   async getUser(id: string): Promise<User | undefined> {
