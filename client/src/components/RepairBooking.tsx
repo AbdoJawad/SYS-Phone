@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Smartphone, Laptop, Tablet, Gamepad2, Wrench, Battery, Monitor, Camera, Zap, Calendar, Clock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 interface RepairType {
   id: string;
@@ -112,6 +114,36 @@ export default function RepairBooking() {
     return brand?.models || [];
   };
 
+  const createAppointmentMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest("POST", "/api/appointments", data);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Rendez-vous confirmé !",
+        description: `Votre rendez-vous est prévu le ${new Date(appointmentData.date).toLocaleDateString('fr-FR')} à ${appointmentData.time}`,
+      });
+
+      setDialogOpen(false);
+      setAppointmentData({
+        date: "",
+        time: "",
+        firstName: "",
+        lastName: "",
+        email: "",
+        phone: "",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Une erreur s'est produite lors de la création du rendez-vous",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleAppointmentSubmit = () => {
     if (!appointmentData.date || !appointmentData.time || !appointmentData.firstName || 
         !appointmentData.lastName || !appointmentData.email || !appointmentData.phone) {
@@ -123,19 +155,25 @@ export default function RepairBooking() {
       return;
     }
 
-    toast({
-      title: "Rendez-vous confirmé !",
-      description: `Votre rendez-vous est prévu le ${new Date(appointmentData.date).toLocaleDateString('fr-FR')} à ${appointmentData.time}`,
-    });
+    const deviceName = devices.find(d => d.id === selectedDevice)?.name || "";
+    const brandName = getCurrentBrands().find(b => b.id === selectedBrand)?.name || "";
+    const repairTypeName = repairTypes.find(r => r.id === selectedRepair)?.name || "";
+    const repairPrice = repairTypes.find(r => r.id === selectedRepair)?.price || "";
 
-    setDialogOpen(false);
-    setAppointmentData({
-      date: "",
-      time: "",
-      firstName: "",
-      lastName: "",
-      email: "",
-      phone: "",
+    createAppointmentMutation.mutate({
+      userId: "hardcoded-user-id",
+      device: deviceName,
+      brand: brandName,
+      model: selectedModel,
+      repairType: repairTypeName,
+      repairPrice: repairPrice,
+      appointmentDate: appointmentData.date,
+      appointmentTime: appointmentData.time,
+      firstName: appointmentData.firstName,
+      lastName: appointmentData.lastName,
+      email: appointmentData.email,
+      phone: appointmentData.phone,
+      status: "pending",
     });
   };
 
