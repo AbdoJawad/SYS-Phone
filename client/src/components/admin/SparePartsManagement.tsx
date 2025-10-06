@@ -99,16 +99,69 @@ export default function SparePartsManagement() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!formData.price || formData.price.trim() === '') {
+      toast({ 
+        title: "Erreur de validation", 
+        description: "Le prix est obligatoire",
+        variant: "destructive" 
+      });
+      return;
+    }
+    
+    if (!formData.stockQuantity || formData.stockQuantity.trim() === '') {
+      toast({ 
+        title: "Erreur de validation", 
+        description: "La quantité en stock est obligatoire",
+        variant: "destructive" 
+      });
+      return;
+    }
+    
+    const price = parseFloat(formData.price);
+    const stockQuantity = parseInt(formData.stockQuantity);
+    
+    if (isNaN(price) || price <= 0) {
+      toast({ 
+        title: "Erreur de validation", 
+        description: "Le prix doit être un nombre positif valide",
+        variant: "destructive" 
+      });
+      return;
+    }
+    
+    if (isNaN(stockQuantity) || stockQuantity < 0) {
+      toast({ 
+        title: "Erreur de validation", 
+        description: "La quantité en stock doit être un nombre entier positif ou zéro",
+        variant: "destructive" 
+      });
+      return;
+    }
+    
+    let originalPrice = null;
+    if (formData.originalPrice && formData.originalPrice.trim() !== '') {
+      const parsedOriginalPrice = parseFloat(formData.originalPrice);
+      if (isNaN(parsedOriginalPrice) || parsedOriginalPrice <= 0) {
+        toast({ 
+          title: "Erreur de validation", 
+          description: "Le prix original doit être un nombre positif valide",
+          variant: "destructive" 
+        });
+        return;
+      }
+      originalPrice = parsedOriginalPrice;
+    }
+    
     const data = {
       name: formData.name,
       category: formData.category,
       type: formData.type,
       imageUrl: formData.imageUrl,
-      price: formData.price,
-      originalPrice: formData.originalPrice || null,
+      price,
+      originalPrice,
       compatibility: formData.compatibility,
       inStock: formData.inStock,
-      stockQuantity: formData.stockQuantity,
+      stockQuantity,
       description: formData.description,
     };
 
