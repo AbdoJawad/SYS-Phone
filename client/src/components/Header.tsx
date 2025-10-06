@@ -67,28 +67,30 @@ export default function Header() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Button
-              asChild
-              size="icon"
-              variant="ghost"
-              className="relative hover-elevate active-elevate-2 hidden md:flex"
-              data-testid="button-wishlist"
-            >
-              <Link href="/favorites">
-                <Heart className="h-5 w-5" />
-                {wishlistCount > 0 && (
-                  <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs">
-                    {wishlistCount}
-                  </Badge>
-                )}
-              </Link>
-            </Button>
+            <div className="relative">
+              <Button
+                asChild
+                size="icon"
+                variant="ghost"
+                className="hover-elevate active-elevate-2 hidden md:flex"
+                data-testid="button-wishlist"
+              >
+                <Link href="/favorites">
+                  <Heart className="h-5 w-5" />
+                </Link>
+              </Button>
+              {wishlistCount > 0 && (
+                <Badge className="absolute top-0 right-0 h-5 w-5 flex items-center justify-center p-0 text-xs pointer-events-none">
+                  {wishlistCount}
+                </Badge>
+              )}
+            </div>
 
             <Button
               asChild
               size="icon"
               variant="ghost"
-              className="relative hover-elevate active-elevate-2 hidden md:flex"
+              className="hover-elevate active-elevate-2 hidden md:flex"
               data-testid="button-account"
             >
               <Link href="/profile">
@@ -98,22 +100,24 @@ export default function Header() {
 
             <ThemeToggle />
 
-            <Button
-              asChild
-              size="icon"
-              variant="ghost"
-              className="relative hover-elevate active-elevate-2"
-              data-testid="button-cart"
-            >
-              <Link href="/cart">
-                <ShoppingCart className="h-5 w-5" />
-                {cartItemsCount > 0 && (
-                  <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs">
-                    {cartItemsCount}
-                  </Badge>
-                )}
-              </Link>
-            </Button>
+            <div className="relative">
+              <Button
+                asChild
+                size="icon"
+                variant="ghost"
+                className="hover-elevate active-elevate-2"
+                data-testid="button-cart"
+              >
+                <Link href="/cart">
+                  <ShoppingCart className="h-5 w-5" />
+                </Link>
+              </Button>
+              {cartItemsCount > 0 && (
+                <Badge className="absolute top-0 right-0 h-5 w-5 flex items-center justify-center p-0 text-xs pointer-events-none">
+                  {cartItemsCount}
+                </Badge>
+              )}
+            </div>
 
             <Button
               size="icon"
