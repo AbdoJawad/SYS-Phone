@@ -17,16 +17,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/auth/signup", async (req, res) => {
     try {
-      const validatedData = insertUserSchema.parse(req.body);
+      const { email, password, firstName, lastName } = req.body;
       
-      const existingUser = await storage.getUserByEmail(validatedData.email);
+      const existingUser = await storage.getUserByEmail(email);
       if (existingUser) {
         return res.status(400).json({ error: "Adresse e-mail déjà utilisée" });
       }
 
-      const hashedPassword = await bcrypt.hash(validatedData.password, 10);
+      const username = email.split('@')[0];
+      
+      const hashedPassword = await bcrypt.hash(password, 10);
       const user = await storage.createUser({
-        ...validatedData,
+        username,
+        email,
+        firstName,
+        lastName,
         password: hashedPassword,
       });
       req.session.userId = user.id;
@@ -38,6 +43,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         lastName: user.lastName 
       });
     } catch (error) {
+      console.error('Signup error:', error);
       res.status(400).json({ error: "Échec de l'inscription" });
     }
   });
