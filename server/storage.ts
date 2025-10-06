@@ -22,6 +22,7 @@ export interface IStorage {
   getAdminUser(id: string): Promise<AdminUser | undefined>;
   getAdminUserByUsername(username: string): Promise<AdminUser | undefined>;
   createAdminUser(user: InsertAdminUser): Promise<AdminUser>;
+  updateAdminPassword(id: string, newPassword: string): Promise<AdminUser | undefined>;
   
   createProduct(product: InsertProduct): Promise<Product>;
   getProduct(id: string): Promise<Product | undefined>;
@@ -139,6 +140,14 @@ export class MemStorage implements IStorage {
     };
     this.adminUsers.set(id, adminUser);
     return adminUser;
+  }
+
+  async updateAdminPassword(id: string, newPassword: string): Promise<AdminUser | undefined> {
+    const admin = this.adminUsers.get(id);
+    if (!admin) return undefined;
+    const updated = { ...admin, password: newPassword };
+    this.adminUsers.set(id, updated);
+    return updated;
   }
 
   async createProduct(insertProduct: InsertProduct): Promise<Product> {

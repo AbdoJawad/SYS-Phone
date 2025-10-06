@@ -7,6 +7,7 @@ import ProductsManagement from "@/components/admin/ProductsManagement";
 import AppointmentsManagement from "@/components/admin/AppointmentsManagement";
 import OrdersManagement from "@/components/admin/OrdersManagement";
 import HeroSlidesManagement from "@/components/admin/HeroSlidesManagement";
+import AdminSettings from "@/components/admin/AdminSettings";
 
 export default function AdminDashboard() {
   const [, navigate] = useLocation();
@@ -51,7 +52,7 @@ export default function AdminDashboard() {
 
       <div className="container mx-auto px-4 py-8">
         <Tabs defaultValue="products" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="products" data-testid="tab-products">
               Produits
             </TabsTrigger>
@@ -63,6 +64,9 @@ export default function AdminDashboard() {
             </TabsTrigger>
             <TabsTrigger value="hero-slides" data-testid="tab-hero-slides">
               Slides Hero
+            </TabsTrigger>
+            <TabsTrigger value="settings" data-testid="tab-settings">
+              Paramètres
             </TabsTrigger>
           </TabsList>
 
@@ -80,6 +84,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="hero-slides">
             <HeroSlidesManagement />
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <AdminSettings />
           </TabsContent>
         </Tabs>
       </div>

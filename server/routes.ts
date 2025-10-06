@@ -55,6 +55,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/admin/password", async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      const adminId = req.body.adminId || req.headers['x-admin-id'];
+      
+      if (!adminId) {
+        return res.status(401).json({ error: "Non autorisé" });
+      }
+
+      const admin = await storage.getAdminUser(adminId as string);
+      
+      if (!admin || admin.password !== currentPassword) {
+        return res.status(401).json({ error: "Mot de passe actuel incorrect" });
+      }
+
+      const updated = await storage.updateAdminPassword(admin.id, newPassword);
+      res.json({ success: true, username: updated?.username });
+    } catch (error) {
+      res.status(500).json({ error: "Échec de la mise à jour du mot de passe" });
+    }
+  });
+
   app.get("/api/admin/appointments", async (req, res) => {
     try {
       const appointments = await storage.getAllAppointments();
