@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Heart,
   ShoppingCart,
@@ -16,11 +17,16 @@ import {
   Truck,
   RotateCcw,
   Check,
+  StarHalf,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import type { Product } from "@shared/schema";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { Product, Review, User } from "@shared/schema";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
 import smartphoneImg from "@assets/generated_images/Smartphone_product_photo_823b41b7.png";
 import laptopImg from "@assets/generated_images/Laptop_product_photo_c0e644ad.png";
 import controllerImg from "@assets/generated_images/Gaming_controller_product_967eb49c.png";
@@ -149,14 +155,48 @@ export default function ProductDetails() {
   const [, params] = useRoute("/product/:id");
   const [, setLocation] = useLocation();
   const { addToCart, toggleFavorite, isFavorite, cartItems } = useCart();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [quantity, setQuantity] = useState(1);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState("");
 
   const productId = params?.id || "1";
 
   const { data: dbProducts, isLoading } = useQuery<Product[]>({
     queryKey: ["/api/products"],
+  });
+
+  const { data: reviews = [] } = useQuery<(Review & { user: User })[]>({
+    queryKey: ["/api/products", productId, "reviews"],
+  });
+
+  const { data: rating } = useQuery<{ averageRating: number; totalReviews: number }>({
+    queryKey: ["/api/products", productId, "rating"],
+  });
+
+  const submitReviewMutation = useMutation({
+    mutationFn: async (data: { rating: number; comment: string }) => {
+      return await apiRequest(`/api/products/${productId}/reviews`, "POST", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products", productId, "reviews"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/products", productId, "rating"] });
+      setReviewRating(5);
+      setReviewComment("");
+      toast({
+        title: "Avis publié",
+        description: "Merci pour votre avis !",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Vous devez être connecté pour laisser un avis",
+        variant: "destructive",
+      });
+    },
   });
 
   const dbProduct = dbProducts?.find((p) => p.id === productId);
@@ -169,8 +209,8 @@ export default function ProductDetails() {
         price: parseFloat(dbProduct.price),
         originalPrice: parseFloat(dbProduct.price) * 1.3,
         condition: mapCondition(dbProduct.condition),
-        rating: 4.5,
-        reviewCount: 0,
+        rating: rating?.averageRating || 0,
+        reviewCount: rating?.totalReviews || 0,
         image: dbProduct.imageUrl || smartphoneImg,
         images: (() => {
           const allImages = [dbProduct.imageUrl || smartphoneImg];
@@ -443,12 +483,15 @@ export default function ProductDetails() {
           </div>
 
           <Tabs defaultValue="specs" className="mb-12">
-            <TabsList className="grid w-full grid-cols-2 max-w-md">
+            <TabsList className="grid w-full grid-cols-3 max-w-2xl">
               <TabsTrigger value="specs" data-testid="tab-specs">
                 Caractéristiques
               </TabsTrigger>
               <TabsTrigger value="description" data-testid="tab-description">
                 Description
+              </TabsTrigger>
+              <TabsTrigger value="reviews" data-testid="tab-reviews">
+                Avis ({rating?.totalReviews || 0})
               </TabsTrigger>
             </TabsList>
 
@@ -493,6 +536,145 @@ export default function ProductDetails() {
                         <span>Support technique disponible 7j/7</span>
                       </div>
                     </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="reviews" className="mt-6 space-y-6">
+              <Card>
+                <CardContent className="p-6">
+                  <h3 className="text-xl font-semibold mb-4">
+                    Avis clients ({rating?.totalReviews || 0})
+                  </h3>
+                  
+                  {rating && rating.totalReviews > 0 && (
+                    <div className="flex items-center gap-4 mb-6 pb-6 border-b">
+                      <div className="flex flex-col items-center">
+                        <div className="text-4xl font-bold">{rating.averageRating.toFixed(1)}</div>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <Star
+                              key={star}
+                              className={cn(
+                                "h-4 w-4",
+                                star <= Math.round(rating.averageRating)
+                                  ? "fill-primary text-primary"
+                                  : "text-muted-foreground"
+                              )}
+                            />
+                          ))}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {rating.totalReviews} avis
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {user ? (
+                    <div className="mb-6 pb-6 border-b">
+                      <h4 className="font-semibold mb-4">Laisser un avis</h4>
+                      <div className="space-y-4">
+                        <div>
+                          <label className="text-sm font-medium mb-2 block">Note</label>
+                          <div className="flex items-center gap-2">
+                            {[1, 2, 3, 4, 5].map((star) => (
+                              <button
+                                key={star}
+                                type="button"
+                                onClick={() => setReviewRating(star)}
+                                className="hover-elevate active-elevate-2 p-1 rounded"
+                                data-testid={`button-rating-${star}`}
+                              >
+                                <Star
+                                  className={cn(
+                                    "h-6 w-6 cursor-pointer transition-colors",
+                                    star <= reviewRating
+                                      ? "fill-primary text-primary"
+                                      : "text-muted-foreground"
+                                  )}
+                                />
+                              </button>
+                            ))}
+                            <span className="text-sm text-muted-foreground ml-2">
+                              {reviewRating}/5
+                            </span>
+                          </div>
+                        </div>
+                        <div>
+                          <label className="text-sm font-medium mb-2 block">Commentaire</label>
+                          <Textarea
+                            placeholder="Partagez votre expérience avec ce produit..."
+                            value={reviewComment}
+                            onChange={(e) => setReviewComment(e.target.value)}
+                            rows={4}
+                            data-testid="textarea-review-comment"
+                          />
+                        </div>
+                        <Button
+                          onClick={() => submitReviewMutation.mutate({ rating: reviewRating, comment: reviewComment })}
+                          disabled={reviewComment.length < 10 || submitReviewMutation.isPending}
+                          data-testid="button-submit-review"
+                        >
+                          {submitReviewMutation.isPending ? "Publication..." : "Publier l'avis"}
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mb-6 pb-6 border-b">
+                      <Card className="bg-muted/50">
+                        <CardContent className="p-4">
+                          <p className="text-sm text-muted-foreground mb-3">
+                            Connectez-vous pour laisser un avis
+                          </p>
+                          <Button
+                            variant="outline"
+                            onClick={() => setLocation("/login")}
+                            data-testid="button-login-to-review"
+                          >
+                            Se connecter
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </div>
+                  )}
+
+                  <div className="space-y-4">
+                    {reviews.length === 0 ? (
+                      <p className="text-muted-foreground text-center py-8">
+                        Aucun avis pour le moment. Soyez le premier à donner votre avis !
+                      </p>
+                    ) : (
+                      reviews.map((review) => (
+                        <div key={review.id} className="border-b pb-4 last:border-b-0" data-testid={`review-${review.id}`}>
+                          <div className="flex items-start justify-between mb-2">
+                            <div>
+                              <div className="font-semibold">
+                                {review.user.firstName} {review.user.lastName}
+                              </div>
+                              <div className="flex items-center gap-1 mt-1">
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                  <Star
+                                    key={star}
+                                    className={cn(
+                                      "h-4 w-4",
+                                      star <= review.rating
+                                        ? "fill-primary text-primary"
+                                        : "text-muted-foreground"
+                                    )}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {format(new Date(review.createdAt), "d MMMM yyyy", { locale: fr })}
+                            </div>
+                          </div>
+                          <p className="text-muted-foreground">{review.comment}</p>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </CardContent>
               </Card>
