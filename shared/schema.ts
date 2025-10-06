@@ -126,3 +126,26 @@ export const insertHeroSlideSchema = createInsertSchema(heroSlides).omit({
 
 export type InsertHeroSlide = z.infer<typeof insertHeroSlideSchema>;
 export type HeroSlide = typeof heroSlides.$inferSelect;
+
+export const spareParts = pgTable("spare_parts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  category: text("category").notNull(),
+  type: text("type").notNull(),
+  imageUrl: text("image_url").notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  originalPrice: decimal("original_price", { precision: 10, scale: 2 }),
+  compatibility: text("compatibility").notNull(),
+  inStock: boolean("in_stock").notNull().default(true),
+  stockQuantity: integer("stock_quantity").notNull().default(0),
+  description: text("description").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSparePartSchema = createInsertSchema(spareParts).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSparePart = z.infer<typeof insertSparePartSchema>;
+export type SparePart = typeof spareParts.$inferSelect;

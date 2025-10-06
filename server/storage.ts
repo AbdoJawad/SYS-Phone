@@ -5,7 +5,8 @@ import {
   type Product, type InsertProduct,
   type Order, type InsertOrder,
   type HeroSlide, type InsertHeroSlide,
-  users, appointments, adminUsers, products, orders, heroSlides
+  type SparePart, type InsertSparePart,
+  users, appointments, adminUsers, products, orders, heroSlides, spareParts
 } from "@shared/schema";
 import { db } from "./db";
 import { eq } from "drizzle-orm";
@@ -44,6 +45,12 @@ export interface IStorage {
   getActiveHeroSlides(): Promise<HeroSlide[]>;
   updateHeroSlide(id: string, data: Partial<HeroSlide>): Promise<HeroSlide | undefined>;
   deleteHeroSlide(id: string): Promise<boolean>;
+  
+  createSparePart(sparePart: InsertSparePart): Promise<SparePart>;
+  getSparePart(id: string): Promise<SparePart | undefined>;
+  getAllSpareParts(): Promise<SparePart[]>;
+  updateSparePart(id: string, data: Partial<SparePart>): Promise<SparePart | undefined>;
+  deleteSparePart(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -215,6 +222,37 @@ export class DatabaseStorage implements IStorage {
 
   async deleteHeroSlide(id: string): Promise<boolean> {
     const result = await db.delete(heroSlides).where(eq(heroSlides.id, id));
+    return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  async createSparePart(insertSparePart: InsertSparePart): Promise<SparePart> {
+    const [sparePart] = await db
+      .insert(spareParts)
+      .values(insertSparePart)
+      .returning();
+    return sparePart;
+  }
+
+  async getSparePart(id: string): Promise<SparePart | undefined> {
+    const [sparePart] = await db.select().from(spareParts).where(eq(spareParts.id, id));
+    return sparePart || undefined;
+  }
+
+  async getAllSpareParts(): Promise<SparePart[]> {
+    return await db.select().from(spareParts);
+  }
+
+  async updateSparePart(id: string, data: Partial<SparePart>): Promise<SparePart | undefined> {
+    const [updated] = await db
+      .update(spareParts)
+      .set(data)
+      .where(eq(spareParts.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteSparePart(id: string): Promise<boolean> {
+    const result = await db.delete(spareParts).where(eq(spareParts.id, id));
     return result.rowCount ? result.rowCount > 0 : false;
   }
 }

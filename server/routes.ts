@@ -8,7 +8,8 @@ import {
   insertUserSchema,
   insertProductSchema,
   insertOrderSchema,
-  insertHeroSlideSchema
+  insertHeroSlideSchema,
+  insertSparePartSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -368,6 +369,70 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(400).json({ error: "Failed to delete slide" });
+    }
+  });
+
+  app.post("/api/admin/spare-parts", async (req, res) => {
+    try {
+      const validatedData = insertSparePartSchema.parse(req.body);
+      const sparePart = await storage.createSparePart(validatedData);
+      res.json(sparePart);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid spare part data" });
+    }
+  });
+
+  app.get("/api/admin/spare-parts", async (req, res) => {
+    try {
+      const spareParts = await storage.getAllSpareParts();
+      res.json(spareParts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch spare parts" });
+    }
+  });
+
+  app.get("/api/spare-parts", async (req, res) => {
+    try {
+      const spareParts = await storage.getAllSpareParts();
+      res.json(spareParts);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch spare parts" });
+    }
+  });
+
+  app.get("/api/spare-parts/:id", async (req, res) => {
+    try {
+      const sparePart = await storage.getSparePart(req.params.id);
+      if (!sparePart) {
+        return res.status(404).json({ error: "Spare part not found" });
+      }
+      res.json(sparePart);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch spare part" });
+    }
+  });
+
+  app.patch("/api/admin/spare-parts/:id", async (req, res) => {
+    try {
+      const updated = await storage.updateSparePart(req.params.id, req.body);
+      if (!updated) {
+        return res.status(404).json({ error: "Spare part not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to update spare part" });
+    }
+  });
+
+  app.delete("/api/admin/spare-parts/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteSparePart(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Spare part not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(400).json({ error: "Failed to delete spare part" });
     }
   });
 
