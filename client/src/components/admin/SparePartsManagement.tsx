@@ -9,6 +9,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
 
 interface SparePart {
   id: string;
@@ -16,33 +18,23 @@ interface SparePart {
   category: string;
   type: string;
   imageUrl: string;
-  price: number;
-  originalPrice?: number;
-  compatibility: string[];
+  price: string;
+  originalPrice?: string;
+  compatibility: string;
   inStock: boolean;
   stockQuantity: number;
   description: string;
+  createdAt?: string;
 }
 
 export default function SparePartsManagement() {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [editingPart, setEditingPart] = useState<SparePart | null>(null);
-  const [spareParts, setSpareParts] = useState<SparePart[]>([
-    {
-      id: "sp1",
-      name: "Écran LCD iPhone 13/14",
-      category: "Smartphone",
-      type: "Écran",
-      imageUrl: "https://images.unsplash.com/photo-1592286927505-b7c7ff0a5875?w=600&h=800&fit=crop",
-      price: 89,
-      originalPrice: 119,
-      compatibility: ["iPhone 13", "iPhone 14"],
-      inStock: true,
-      stockQuantity: 25,
-      description: "Écran LCD de remplacement de haute qualité",
-    },
-  ]);
+
+  const { data: spareParts, isLoading } = useQuery<SparePart[]>({
+    queryKey: ["/api/admin/spare-parts"],
+  });
 
   const [formData, setFormData] = useState({
     name: "",
@@ -57,34 +49,74 @@ export default function SparePartsManagement() {
     description: "",
   });
 
+  const addMutation = useMutation({
+    mutationFn: async (data: any) => {
+      return await apiRequest("POST", "/api/admin/spare-parts", data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/spare-parts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/spare-parts"] });
+      toast({ title: "Pièce ajoutée avec succès" });
+      setOpen(false);
+      resetForm();
+    },
+    onError: () => {
+      toast({ title: "Erreur lors de l'ajout de la pièce", variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: any }) => {
+      return await apiRequest("PATCH", `/api/admin/spare-parts/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/spare-parts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/spare-parts"] });
+      toast({ title: "Pièce mise à jour avec succès" });
+      setOpen(false);
+      setEditingPart(null);
+      resetForm();
+    },
+    onError: () => {
+      toast({ title: "Erreur lors de la mise à jour de la pièce", variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest("DELETE", `/api/admin/spare-parts/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/spare-parts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/spare-parts"] });
+      toast({ title: "Pièce supprimée avec succès" });
+    },
+    onError: () => {
+      toast({ title: "Erreur lors de la suppression de la pièce", variant: "destructive" });
+    },
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    const newPart: SparePart = {
-      id: editingPart?.id || `sp${Date.now()}`,
+    const data = {
       name: formData.name,
       category: formData.category,
       type: formData.type,
       imageUrl: formData.imageUrl,
-      price: parseFloat(formData.price),
-      originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : undefined,
-      compatibility: formData.compatibility.split(",").map(s => s.trim()),
+      price: formData.price,
+      originalPrice: formData.originalPrice || null,
+      compatibility: formData.compatibility,
       inStock: formData.inStock,
-      stockQuantity: parseInt(formData.stockQuantity) || 0,
+      stockQuantity: formData.stockQuantity,
       description: formData.description,
     };
 
     if (editingPart) {
-      setSpareParts(spareParts.map(p => p.id === editingPart.id ? newPart : p));
-      toast({ title: "Pièce mise à jour avec succès" });
+      updateMutation.mutate({ id: editingPart.id, data });
     } else {
-      setSpareParts([...spareParts, newPart]);
-      toast({ title: "Pièce ajoutée avec succès" });
+      addMutation.mutate(data);
     }
-
-    setOpen(false);
-    setEditingPart(null);
-    resetForm();
   };
 
   const handleEdit = (part: SparePart) => {
@@ -96,7 +128,7 @@ export default function SparePartsManagement() {
       imageUrl: part.imageUrl,
       price: part.price.toString(),
       originalPrice: part.originalPrice?.toString() || "",
-      compatibility: part.compatibility.join(", "),
+      compatibility: part.compatibility,
       inStock: part.inStock,
       stockQuantity: part.stockQuantity.toString(),
       description: part.description,
@@ -105,8 +137,9 @@ export default function SparePartsManagement() {
   };
 
   const handleDelete = (id: string) => {
-    setSpareParts(spareParts.filter(p => p.id !== id));
-    toast({ title: "Pièce supprimée" });
+    if (confirm("Êtes-vous sûr de vouloir supprimer cette pièce ?")) {
+      deleteMutation.mutate(id);
+    }
   };
 
   const resetForm = () => {
@@ -124,9 +157,19 @@ export default function SparePartsManagement() {
     });
   };
 
+  if (isLoading) {
+    return (
+      <Card>
+        <CardContent className="p-6">
+          <p>Chargement...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+      <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-4">
         <CardTitle>Gestion des Pièces Détachées</CardTitle>
         <Dialog open={open} onOpenChange={(isOpen) => {
           setOpen(isOpen);
@@ -172,6 +215,7 @@ export default function SparePartsManagement() {
                     <SelectContent>
                       <SelectItem value="Smartphone">Smartphone</SelectItem>
                       <SelectItem value="Ordinateur">Ordinateur</SelectItem>
+                      <SelectItem value="Tablette">Tablette</SelectItem>
                       <SelectItem value="Console">Console</SelectItem>
                     </SelectContent>
                   </Select>
@@ -181,14 +225,25 @@ export default function SparePartsManagement() {
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="type">Type *</Label>
-                  <Input
-                    id="type"
+                  <Select
                     value={formData.type}
-                    onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                    placeholder="Écran, Batterie, etc."
+                    onValueChange={(value) => setFormData({ ...formData, type: value })}
                     required
-                    data-testid="input-spare-part-type"
-                  />
+                  >
+                    <SelectTrigger data-testid="select-spare-part-type">
+                      <SelectValue placeholder="Sélectionner" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Écran">Écran</SelectItem>
+                      <SelectItem value="Batterie">Batterie</SelectItem>
+                      <SelectItem value="Connecteur">Connecteur</SelectItem>
+                      <SelectItem value="Caméra">Caméra</SelectItem>
+                      <SelectItem value="Châssis">Châssis</SelectItem>
+                      <SelectItem value="Bouton">Bouton</SelectItem>
+                      <SelectItem value="Haut-parleur">Haut-parleur</SelectItem>
+                      <SelectItem value="Vibreur">Vibreur</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="compatibility">Compatibilité *</Label>
@@ -285,8 +340,12 @@ export default function SparePartsManagement() {
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                   Annuler
                 </Button>
-                <Button type="submit" data-testid="button-submit-spare-part">
-                  {editingPart ? "Mettre à jour" : "Ajouter"}
+                <Button 
+                  type="submit" 
+                  data-testid="button-submit-spare-part"
+                  disabled={addMutation.isPending || updateMutation.isPending}
+                >
+                  {addMutation.isPending || updateMutation.isPending ? "En cours..." : (editingPart ? "Mettre à jour" : "Ajouter")}
                 </Button>
               </div>
             </form>
@@ -307,60 +366,69 @@ export default function SparePartsManagement() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {spareParts.map((part) => (
-              <TableRow key={part.id}>
-                <TableCell>
-                  <img
-                    src={part.imageUrl}
-                    alt={part.name}
-                    className="w-12 h-16 object-cover rounded"
-                  />
-                </TableCell>
-                <TableCell className="font-medium">{part.name}</TableCell>
-                <TableCell>{part.category}</TableCell>
-                <TableCell>{part.type}</TableCell>
-                <TableCell>
-                  <div>
-                    <span className="font-bold">{part.price}€</span>
-                    {part.originalPrice && (
-                      <span className="text-sm text-muted-foreground line-through ml-2">
-                        {part.originalPrice}€
+            {spareParts && spareParts.length > 0 ? (
+              spareParts.map((part) => (
+                <TableRow key={part.id}>
+                  <TableCell>
+                    <img
+                      src={part.imageUrl}
+                      alt={part.name}
+                      className="w-12 h-16 object-cover rounded"
+                    />
+                  </TableCell>
+                  <TableCell className="font-medium">{part.name}</TableCell>
+                  <TableCell>{part.category}</TableCell>
+                  <TableCell>{part.type}</TableCell>
+                  <TableCell>
+                    <div>
+                      <span className="font-bold">{part.price}€</span>
+                      {part.originalPrice && (
+                        <span className="text-sm text-muted-foreground line-through ml-2">
+                          {part.originalPrice}€
+                        </span>
+                      )}
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-col">
+                      <span className={part.inStock ? "text-green-600" : "text-red-600"}>
+                        {part.inStock ? "En stock" : "Rupture"}
                       </span>
-                    )}
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-col">
-                    <span className={part.inStock ? "text-green-600" : "text-red-600"}>
-                      {part.inStock ? "En stock" : "Rupture"}
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {part.stockQuantity} unité{part.stockQuantity > 1 ? 's' : ''}
-                    </span>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handleEdit(part)}
-                      data-testid={`button-edit-spare-part-${part.id}`}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => handleDelete(part.id)}
-                      data-testid={`button-delete-spare-part-${part.id}`}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
+                      <span className="text-sm text-muted-foreground">
+                        {part.stockQuantity} unité{part.stockQuantity > 1 ? 's' : ''}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleEdit(part)}
+                        data-testid={`button-edit-spare-part-${part.id}`}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleDelete(part.id)}
+                        disabled={deleteMutation.isPending}
+                        data-testid={`button-delete-spare-part-${part.id}`}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center text-muted-foreground">
+                  Aucune pièce détachée trouvée
                 </TableCell>
               </TableRow>
-            ))}
+            )}
           </TableBody>
         </Table>
       </CardContent>
