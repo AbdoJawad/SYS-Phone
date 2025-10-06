@@ -9,7 +9,8 @@ import {
   insertProductSchema,
   insertOrderSchema,
   insertHeroSlideSchema,
-  insertSparePartSchema
+  insertSparePartSchema,
+  insertReviewSchema
 } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -296,6 +297,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       res.status(400).json({ error: "Failed to delete product" });
+    }
+  });
+
+  app.post("/api/products/:id/reviews", async (req, res) => {
+    if (!req.session.userId) {
+      return res.status(401).json({ error: "Vous devez être connecté pour laisser un avis" });
+    }
+
+    try {
+      const validatedData = insertReviewSchema.parse({
+        ...req.body,
+        productId: req.params.id,
+        userId: req.session.userId,
+      });
+      const review = await storage.createReview(validatedData);
+      res.json(review);
+    } catch (error) {
+      res.status(400).json({ error: "Données d'avis invalides" });
+    }
+  });
+
+  app.get("/api/products/:id/reviews", async (req, res) => {
+    try {
+      const reviews = await storage.getReviewsByProductId(req.params.id);
+      res.json(reviews);
+    } catch (error) {
+      res.status(500).json({ error: "Échec de la récupération des avis" });
+    }
+  });
+
+  app.get("/api/products/:id/rating", async (req, res) => {
+    try {
+      const rating = await storage.getProductRating(req.params.id);
+      res.json(rating);
+    } catch (error) {
+      res.status(500).json({ error: "Échec de la récupération de la note" });
     }
   });
 
