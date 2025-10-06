@@ -178,7 +178,7 @@ export default function ProductDetails() {
 
   const submitReviewMutation = useMutation({
     mutationFn: async (data: { rating: number; comment: string }) => {
-      return await apiRequest(`/api/products/${productId}/reviews`, "POST", data);
+      return await apiRequest("POST", `/api/products/${productId}/reviews`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products", productId, "reviews"] });
