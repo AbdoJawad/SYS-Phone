@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Smartphone, Laptop, Tablet, Wrench, Battery, Monitor, Camera, Zap } from "lucide-react";
+import { Smartphone, Laptop, Tablet, Gamepad2, Wrench, Battery, Monitor, Camera, Zap } from "lucide-react";
 
 interface RepairType {
   id: string;
@@ -31,6 +31,7 @@ export default function RepairBooking() {
     { id: "smartphone", name: "Smartphone", icon: Smartphone },
     { id: "laptop", name: "Ordinateur", icon: Laptop },
     { id: "tablet", name: "Tablette", icon: Tablet },
+    { id: "console", name: "Console", icon: Gamepad2 },
   ];
 
   const brandsByDevice: Record<string, DeviceBrand[]> = {
@@ -59,6 +60,11 @@ export default function RepairBooking() {
       { id: "huawei", name: "Huawei", models: ["MatePad Pro", "MatePad 11", "MatePad SE"] },
       { id: "xiaomi", name: "Xiaomi", models: ["Pad 6 Pro", "Pad 6", "Pad 5"] },
       { id: "lenovo", name: "Lenovo", models: ["Tab P11 Pro", "Tab P11", "Tab M10"] },
+    ],
+    console: [
+      { id: "sony", name: "PlayStation", models: ["PlayStation 5", "PlayStation 5 Digital", "PlayStation 4 Pro", "PlayStation 4 Slim", "PlayStation 4"] },
+      { id: "microsoft", name: "Xbox", models: ["Xbox Series X", "Xbox Series S", "Xbox One X", "Xbox One S", "Xbox One"] },
+      { id: "nintendo", name: "Nintendo", models: ["Nintendo Switch OLED", "Nintendo Switch", "Nintendo Switch Lite"] },
     ],
   };
 
