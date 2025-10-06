@@ -96,6 +96,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/appointments/:id/request-modification", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { modificationRequest } = req.body;
+      
+      const updated = await storage.updateAppointment(id, {
+        modificationRequest,
+        modificationStatus: "pending"
+      });
+      
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to request modification" });
+    }
+  });
+
+  app.put("/api/appointments/:id/request-cancellation", async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      const updated = await storage.updateAppointment(id, {
+        cancellationRequested: true,
+        cancellationStatus: "pending"
+      });
+      
+      res.json(updated);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to request cancellation" });
+    }
+  });
+
   app.post("/api/admin/login", async (req, res) => {
     try {
       const { username, password } = req.body;

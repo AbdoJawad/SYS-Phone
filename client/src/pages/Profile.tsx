@@ -8,6 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
 import {
   User,
   Mail,
@@ -25,12 +27,15 @@ import {
   Download,
   CalendarCheck,
   Clock,
+  XCircle,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import smartphoneImg from "@assets/generated_images/Smartphone_product_photo_823b41b7.png";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Appointment } from "@shared/schema";
+import { useAuth } from "@/context/AuthContext";
 
 interface Order {
   id: string;
@@ -73,6 +78,11 @@ export default function Profile() {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
   const [isEditing, setIsEditing] = useState(false);
+  const { user } = useAuth();
+  const [modifyDialogOpen, setModifyDialogOpen] = useState(false);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
+  const [selectedAppointment, setSelectedAppointment] = useState<Appointment | null>(null);
+  const [modificationRequest, setModificationRequest] = useState("");
   
   const [userData, setUserData] = useState({
     firstName: "Jean",
@@ -86,7 +96,61 @@ export default function Profile() {
   });
 
   const { data: appointments = [], isLoading: appointmentsLoading } = useQuery<Appointment[]>({
-    queryKey: ["/api/appointments/user/hardcoded-user-id"],
+    queryKey: user ? [`/api/appointments/user/${user.id}`] : [],
+    enabled: !!user,
+  });
+
+  const modifyMutation = useMutation({
+    mutationFn: async ({ id, request }: { id: string; request: string }) => {
+      const response = await apiRequest("PUT", `/api/appointments/${id}/request-modification`, {
+        modificationRequest: request,
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      if (user) {
+        queryClient.invalidateQueries({ queryKey: [`/api/appointments/user/${user.id}`] });
+      }
+      toast({
+        title: "Demande envoyée",
+        description: "Votre demande de modification a été envoyée à l'administrateur",
+      });
+      setModifyDialogOpen(false);
+      setModificationRequest("");
+      setSelectedAppointment(null);
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Une erreur s'est produite lors de la demande",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("PUT", `/api/appointments/${id}/request-cancellation`, {});
+      return response.json();
+    },
+    onSuccess: () => {
+      if (user) {
+        queryClient.invalidateQueries({ queryKey: [`/api/appointments/user/${user.id}`] });
+      }
+      toast({
+        title: "Demande envoyée",
+        description: "Votre demande d'annulation a été envoyée à l'administrateur",
+      });
+      setCancelDialogOpen(false);
+      setSelectedAppointment(null);
+    },
+    onError: () => {
+      toast({
+        title: "Erreur",
+        description: "Une erreur s'est produite lors de la demande",
+        variant: "destructive",
+      });
+    },
   });
 
   const orders: Order[] = [
@@ -172,6 +236,55 @@ export default function Profile() {
       },
     },
   ];
+
+  const handleModifyClick = (appointment: Appointment) => {
+    setSelectedAppointment(appointment);
+    setModifyDialogOpen(true);
+  };
+
+  const handleCancelClick = (appointment: Appointment) => {
+    setSelectedAppointment(appointment);
+    setCancelDialogOpen(true);
+  };
+
+  const handleModifySubmit = () => {
+    if (!selectedAppointment || !modificationRequest.trim()) {
+      toast({
+        title: "Champ manquant",
+        description: "Veuillez décrire les modifications souhaitées",
+        variant: "destructive",
+      });
+      return;
+    }
+    modifyMutation.mutate({ id: selectedAppointment.id, request: modificationRequest });
+  };
+
+  const handleCancelSubmit = () => {
+    if (!selectedAppointment) return;
+    cancelMutation.mutate(selectedAppointment.id);
+  };
+
+  const getAppointmentStatusBadge = (appointment: Appointment) => {
+    if (appointment.cancellationRequested && appointment.cancellationStatus === "pending") {
+      return <Badge variant="outline" className="bg-orange-500/10 text-orange-700 dark:text-orange-400">Annulation en attente</Badge>;
+    }
+    if (appointment.cancellationStatus === "approved") {
+      return <Badge variant="outline" className="bg-red-500/10 text-red-700 dark:text-red-400">Annulé</Badge>;
+    }
+    if (appointment.modificationStatus === "pending") {
+      return <Badge variant="outline" className="bg-blue-500/10 text-blue-700 dark:text-blue-400">Modification en attente</Badge>;
+    }
+    if (appointment.status === "confirmed") {
+      return <Badge variant="outline" className="bg-green-500/10 text-green-700 dark:text-green-400">Confirmé</Badge>;
+    }
+    return <Badge variant="outline">{appointment.status}</Badge>;
+  };
+
+  const canModifyOrCancel = (appointment: Appointment) => {
+    return !appointment.cancellationRequested && 
+           !appointment.modificationRequest && 
+           appointment.status === "confirmed";
+  };
 
   const handleSave = () => {
     setIsEditing(false);
@@ -499,7 +612,7 @@ SYS-PHONE - contact@sys-phone.ma
                       {appointments.map((appointment) => (
                         <Card key={appointment.id} data-testid={`card-appointment-${appointment.id}`}>
                           <CardContent className="p-6">
-                            <div className="flex justify-between items-start mb-4">
+                            <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
                               <div>
                                 <div className="flex items-center gap-3 mb-1">
                                   <CalendarCheck className="h-5 w-5 text-primary" />
@@ -509,12 +622,7 @@ SYS-PHONE - contact@sys-phone.ma
                                   {appointment.model}
                                 </p>
                               </div>
-                              <Badge 
-                                variant={appointment.status === "pending" ? "outline" : "default"}
-                                data-testid={`badge-status-${appointment.id}`}
-                              >
-                                {appointment.status === "pending" ? "En attente" : "Confirmé"}
-                              </Badge>
+                              {getAppointmentStatusBadge(appointment)}
                             </div>
 
                             <Separator className="my-4" />
@@ -557,6 +665,45 @@ SYS-PHONE - contact@sys-phone.ma
                                 <span>{appointment.phone}</span>
                               </div>
                             </div>
+
+                            {appointment.modificationRequest && (
+                              <>
+                                <Separator className="my-4" />
+                                <div>
+                                  <p className="text-sm font-medium mb-1">Demande de modification:</p>
+                                  <p className="text-sm text-muted-foreground">{appointment.modificationRequest}</p>
+                                  {appointment.modificationStatus === "pending" && (
+                                    <p className="text-xs text-orange-600 dark:text-orange-400 mt-1">En attente d'approbation</p>
+                                  )}
+                                </div>
+                              </>
+                            )}
+
+                            {canModifyOrCancel(appointment) && (
+                              <>
+                                <Separator className="my-4" />
+                                <div className="flex flex-wrap gap-2">
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm"
+                                    onClick={() => handleModifyClick(appointment)}
+                                    data-testid={`button-modify-${appointment.id}`}
+                                  >
+                                    <Edit className="h-4 w-4 mr-2" />
+                                    Modifier
+                                  </Button>
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm"
+                                    onClick={() => handleCancelClick(appointment)}
+                                    data-testid={`button-cancel-${appointment.id}`}
+                                  >
+                                    <XCircle className="h-4 w-4 mr-2" />
+                                    Annuler
+                                  </Button>
+                                </div>
+                              </>
+                            )}
                           </CardContent>
                         </Card>
                       ))}
@@ -790,6 +937,66 @@ SYS-PHONE - contact@sys-phone.ma
             </TabsContent>
           </Tabs>
         </div>
+
+        <Dialog open={modifyDialogOpen} onOpenChange={setModifyDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Demande de modification</DialogTitle>
+              <DialogDescription>
+                Décrivez les modifications souhaitées pour votre rendez-vous
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="modification-request">Votre demande</Label>
+                <Textarea
+                  id="modification-request"
+                  placeholder="Ex: Je souhaiterais changer la date du rendez-vous..."
+                  value={modificationRequest}
+                  onChange={(e) => setModificationRequest(e.target.value)}
+                  rows={4}
+                  data-testid="textarea-modification-request"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setModifyDialogOpen(false)} data-testid="button-cancel-modify">
+                Annuler
+              </Button>
+              <Button 
+                onClick={handleModifySubmit} 
+                disabled={modifyMutation.isPending}
+                data-testid="button-submit-modify"
+              >
+                {modifyMutation.isPending ? "Envoi..." : "Envoyer"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Demande d'annulation</DialogTitle>
+              <DialogDescription>
+                Êtes-vous sûr de vouloir demander l'annulation de ce rendez-vous ?
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setCancelDialogOpen(false)} data-testid="button-cancel-dialog">
+                Non, garder
+              </Button>
+              <Button 
+                variant="destructive" 
+                onClick={handleCancelSubmit}
+                disabled={cancelMutation.isPending}
+                data-testid="button-confirm-cancel"
+              >
+                {cancelMutation.isPending ? "Envoi..." : "Oui, annuler"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </main>
       <Footer />
     </div>

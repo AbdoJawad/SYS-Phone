@@ -125,7 +125,7 @@ export default function RepairBooking() {
     },
     onSuccess: (data) => {
       if (user) {
-        queryClient.invalidateQueries({ queryKey: ["/api/appointments/user", user.id] });
+        queryClient.invalidateQueries({ queryKey: [`/api/appointments/user/${user.id}`] });
       }
 
       toast({
