@@ -9,6 +9,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { SlidersHorizontal, Cpu, Battery, Monitor, Camera, HardDrive, MemoryStick, Gamepad } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { useToast } from "@/hooks/use-toast";
 
 interface SparePart {
   id: string;
@@ -16,6 +18,7 @@ interface SparePart {
   category: string;
   type: string;
   icon: any;
+  imageUrl: string;
   price: number;
   originalPrice?: number;
   compatibility: string[];
@@ -29,6 +32,8 @@ export default function SpareParts() {
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const { addToCart } = useCart();
+  const { toast } = useToast();
 
   const spareParts: SparePart[] = [
     {
@@ -37,6 +42,7 @@ export default function SpareParts() {
       category: "Smartphone",
       type: "Écran",
       icon: Monitor,
+      imageUrl: "https://images.unsplash.com/photo-1592286927505-b7c7ff0a5875?w=400&h=300&fit=crop",
       price: 89,
       originalPrice: 119,
       compatibility: ["iPhone 13", "iPhone 14"],
@@ -51,6 +57,7 @@ export default function SpareParts() {
       category: "Smartphone",
       type: "Écran",
       icon: Monitor,
+      imageUrl: "https://images.unsplash.com/photo-1621768216002-5ac171876625?w=400&h=300&fit=crop",
       price: 149,
       originalPrice: 199,
       compatibility: ["iPhone 14 Pro", "iPhone 14 Pro Max"],
@@ -65,6 +72,7 @@ export default function SpareParts() {
       category: "Smartphone",
       type: "Écran",
       icon: Monitor,
+      imageUrl: "https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400&h=300&fit=crop",
       price: 95,
       originalPrice: 129,
       compatibility: ["Galaxy S23 Ultra"],
@@ -78,6 +86,7 @@ export default function SpareParts() {
       category: "Smartphone",
       type: "Batterie",
       icon: Battery,
+      imageUrl: "https://images.unsplash.com/photo-1609592783224-951d380d4b32?w=400&h=300&fit=crop",
       price: 35,
       originalPrice: 49,
       compatibility: ["Galaxy S21", "Galaxy S22", "Galaxy S22+"],
@@ -92,6 +101,7 @@ export default function SpareParts() {
       category: "Smartphone",
       type: "Batterie",
       icon: Battery,
+      imageUrl: "https://images.unsplash.com/photo-1585060544812-6b45742d762f?w=400&h=300&fit=crop",
       price: 45,
       originalPrice: 65,
       compatibility: ["iPhone 13", "iPhone 14"],
@@ -106,6 +116,7 @@ export default function SpareParts() {
       category: "Smartphone",
       type: "Batterie",
       icon: Battery,
+      imageUrl: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400&h=300&fit=crop",
       price: 39,
       originalPrice: 55,
       compatibility: ["Pixel 7", "Pixel 8"],
@@ -119,6 +130,7 @@ export default function SpareParts() {
       category: "Smartphone",
       type: "Caméra",
       icon: Camera,
+      imageUrl: "https://images.unsplash.com/photo-1606041008023-472dfb5e530f?w=400&h=300&fit=crop",
       price: 120,
       originalPrice: 159,
       compatibility: ["iPhone 14 Pro", "iPhone 14 Pro Max"],
@@ -133,6 +145,7 @@ export default function SpareParts() {
       category: "Smartphone",
       type: "Caméra",
       icon: Camera,
+      imageUrl: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400&h=300&fit=crop",
       price: 85,
       originalPrice: 115,
       compatibility: ["Galaxy S23", "Galaxy S23+"],
@@ -146,6 +159,7 @@ export default function SpareParts() {
       category: "Smartphone",
       type: "Caméra",
       icon: Camera,
+      imageUrl: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&h=300&fit=crop",
       price: 110,
       originalPrice: 149,
       compatibility: ["Pixel 8 Pro"],
@@ -159,6 +173,7 @@ export default function SpareParts() {
       category: "Ordinateur",
       type: "Mémoire",
       icon: MemoryStick,
+      imageUrl: "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=400&h=300&fit=crop",
       price: 65,
       originalPrice: 89,
       compatibility: ["Dell", "HP", "Lenovo", "Asus"],
@@ -173,6 +188,7 @@ export default function SpareParts() {
       category: "Ordinateur",
       type: "Mémoire",
       icon: MemoryStick,
+      imageUrl: "https://images.unsplash.com/photo-1562976540-1502c2145186?w=400&h=300&fit=crop",
       price: 129,
       originalPrice: 169,
       compatibility: ["PC Gaming", "Workstation"],
@@ -187,6 +203,7 @@ export default function SpareParts() {
       category: "Ordinateur",
       type: "Mémoire",
       icon: MemoryStick,
+      imageUrl: "https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400&h=300&fit=crop",
       price: 35,
       originalPrice: 49,
       compatibility: ["Dell", "HP", "Lenovo"],
@@ -200,6 +217,7 @@ export default function SpareParts() {
       category: "Ordinateur",
       type: "Stockage",
       icon: HardDrive,
+      imageUrl: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=400&h=300&fit=crop",
       price: 95,
       originalPrice: 129,
       compatibility: ["MacBook Pro", "PC Portable", "Desktop"],
@@ -214,6 +232,7 @@ export default function SpareParts() {
       category: "Ordinateur",
       type: "Stockage",
       icon: HardDrive,
+      imageUrl: "https://images.unsplash.com/photo-1531492746076-161ca9bcad58?w=400&h=300&fit=crop",
       price: 55,
       originalPrice: 75,
       compatibility: ["PC Portable", "Desktop PC"],
@@ -228,6 +247,7 @@ export default function SpareParts() {
       category: "Ordinateur",
       type: "Stockage",
       icon: HardDrive,
+      imageUrl: "https://images.unsplash.com/photo-1628557119934-942a8e500f9d?w=400&h=300&fit=crop",
       price: 139,
       originalPrice: 189,
       compatibility: ["PC Desktop", "PC Portable"],
@@ -241,6 +261,7 @@ export default function SpareParts() {
       category: "Ordinateur",
       type: "Écran",
       icon: Monitor,
+      imageUrl: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400&h=300&fit=crop",
       price: 450,
       originalPrice: 599,
       compatibility: ["MacBook Pro 13\" M1/M2"],
@@ -255,6 +276,7 @@ export default function SpareParts() {
       category: "Ordinateur",
       type: "Écran",
       icon: Monitor,
+      imageUrl: "https://images.unsplash.com/photo-1484788984921-03950022c9ef?w=400&h=300&fit=crop",
       price: 399,
       originalPrice: 549,
       compatibility: ["MacBook Air 13\" M1/M2"],
@@ -268,6 +290,7 @@ export default function SpareParts() {
       category: "Ordinateur",
       type: "Écran",
       icon: Monitor,
+      imageUrl: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&h=300&fit=crop",
       price: 329,
       originalPrice: 449,
       compatibility: ["Dell XPS 15 9500/9510/9520"],
@@ -281,6 +304,7 @@ export default function SpareParts() {
       category: "Console",
       type: "Manette",
       icon: Gamepad,
+      imageUrl: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400&h=300&fit=crop",
       price: 59,
       originalPrice: 79,
       compatibility: ["PlayStation 5"],
@@ -295,6 +319,7 @@ export default function SpareParts() {
       category: "Console",
       type: "Manette",
       icon: Gamepad,
+      imageUrl: "https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=400&h=300&fit=crop",
       price: 49,
       originalPrice: 69,
       compatibility: ["Xbox Series X", "Xbox Series S"],
@@ -309,6 +334,7 @@ export default function SpareParts() {
       category: "Console",
       type: "Manette",
       icon: Gamepad,
+      imageUrl: "https://images.unsplash.com/photo-1578303512597-81e6cc155b3e?w=400&h=300&fit=crop",
       price: 65,
       originalPrice: 89,
       compatibility: ["Nintendo Switch", "Switch OLED"],
@@ -322,6 +348,7 @@ export default function SpareParts() {
       category: "Console",
       type: "Stockage",
       icon: HardDrive,
+      imageUrl: "https://images.unsplash.com/photo-1622297845775-5ff3fef71d13?w=400&h=300&fit=crop",
       price: 99,
       originalPrice: 139,
       compatibility: ["PlayStation 5"],
@@ -336,6 +363,7 @@ export default function SpareParts() {
       category: "Console",
       type: "Stockage",
       icon: HardDrive,
+      imageUrl: "https://images.unsplash.com/photo-1590508743408-e2f73426c48e?w=400&h=300&fit=crop",
       price: 55,
       originalPrice: 79,
       compatibility: ["Nintendo Switch", "Switch OLED", "Switch Lite"],
@@ -350,6 +378,7 @@ export default function SpareParts() {
       category: "Console",
       type: "Stockage",
       icon: HardDrive,
+      imageUrl: "https://images.unsplash.com/photo-1486401899868-0e435ed85128?w=400&h=300&fit=crop",
       price: 159,
       originalPrice: 219,
       compatibility: ["Xbox Series X", "Xbox Series S"],
@@ -363,6 +392,7 @@ export default function SpareParts() {
       category: "Console",
       type: "Composant",
       icon: Cpu,
+      imageUrl: "https://images.unsplash.com/photo-1626453616794-888d3a554c28?w=400&h=300&fit=crop",
       price: 35,
       originalPrice: 49,
       compatibility: ["PlayStation 5"],
@@ -376,6 +406,7 @@ export default function SpareParts() {
       category: "Console",
       type: "Composant",
       icon: Monitor,
+      imageUrl: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=400&h=300&fit=crop",
       price: 89,
       originalPrice: 119,
       compatibility: ["PlayStation 5"],
@@ -389,6 +420,7 @@ export default function SpareParts() {
       category: "Console",
       type: "Accessoire",
       icon: Monitor,
+      imageUrl: "https://images.unsplash.com/photo-1585399488635-4f2d0683df1e?w=400&h=300&fit=crop",
       price: 45,
       originalPrice: 65,
       compatibility: ["Nintendo Switch OLED"],
@@ -429,6 +461,24 @@ export default function SpareParts() {
 
   const discount = (part: SparePart) => 
     part.originalPrice ? Math.round(((part.originalPrice - part.price) / part.originalPrice) * 100) : 0;
+
+  const handleAddToCart = (part: SparePart) => {
+    addToCart({
+      id: part.id,
+      name: part.name,
+      price: part.price,
+      imageUrl: part.imageUrl,
+      category: part.category,
+      brand: "Generic",
+      condition: "new",
+      stock: 10,
+    }, 1);
+    
+    toast({
+      title: "Ajouté au panier",
+      description: `${part.name} a été ajouté à votre panier`,
+    });
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -543,12 +593,15 @@ export default function SpareParts() {
                     className="group overflow-hidden hover-elevate transition-all duration-200"
                     data-testid={`card-spare-part-${part.id}`}
                   >
-                    <CardContent className="p-6">
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="p-3 rounded-lg bg-primary/10">
-                          <part.icon className="h-6 w-6 text-primary" />
-                        </div>
-                        <div className="flex flex-col gap-1 items-end">
+                    <CardContent className="p-0">
+                      <div className="relative aspect-video overflow-hidden bg-muted">
+                        <img
+                          src={part.imageUrl}
+                          alt={part.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                          data-testid={`img-part-${part.id}`}
+                        />
+                        <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
                           {part.popular && (
                             <Badge variant="secondary" className="text-xs">
                               Populaire
@@ -562,71 +615,74 @@ export default function SpareParts() {
                         </div>
                       </div>
 
-                      <div className="mb-3">
-                        <Badge variant="outline" className="text-xs mb-2">
-                          {part.category}
-                        </Badge>
-                        <h3 className="font-semibold text-sm mb-2 min-h-[2.5rem]" data-testid={`text-part-name-${part.id}`}>
-                          {part.name}
-                        </h3>
-                        <div className="text-xs text-muted-foreground mb-3">
-                          Compatible: {part.compatibility.join(", ")}
-                        </div>
-
-                        <div className="flex items-center gap-1 mb-3">
-                          <div className="flex">
-                            {[...Array(5)].map((_, i) => (
-                              <svg
-                                key={i}
-                                className={`h-3 w-3 ${
-                                  i < Math.floor(part.rating) ? "text-chart-4 fill-chart-4" : "text-muted stroke-muted"
-                                }`}
-                                xmlns="http://www.w3.org/2000/svg"
-                                viewBox="0 0 24 24"
-                                strokeWidth="2"
-                                stroke="currentColor"
-                                fill="none"
-                              >
-                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                              </svg>
-                            ))}
+                      <div className="p-4">
+                        <div className="mb-3">
+                          <Badge variant="outline" className="text-xs mb-2">
+                            {part.category}
+                          </Badge>
+                          <h3 className="font-semibold text-sm mb-2 min-h-[2.5rem]" data-testid={`text-part-name-${part.id}`}>
+                            {part.name}
+                          </h3>
+                          <div className="text-xs text-muted-foreground mb-3">
+                            Compatible: {part.compatibility.slice(0, 2).join(", ")}
+                            {part.compatibility.length > 2 && "..."}
                           </div>
-                          <span className="text-xs text-muted-foreground">({part.reviewCount})</span>
+
+                          <div className="flex items-center gap-1 mb-3">
+                            <div className="flex">
+                              {[...Array(5)].map((_, i) => (
+                                <svg
+                                  key={i}
+                                  className={`h-3 w-3 ${
+                                    i < Math.floor(part.rating) ? "text-chart-4 fill-chart-4" : "text-muted stroke-muted"
+                                  }`}
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  viewBox="0 0 24 24"
+                                  strokeWidth="2"
+                                  stroke="currentColor"
+                                  fill="none"
+                                >
+                                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+                                </svg>
+                              ))}
+                            </div>
+                            <span className="text-xs text-muted-foreground">({part.reviewCount})</span>
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="flex items-baseline gap-2 mb-4">
-                        <span className="text-lg font-bold" data-testid={`text-part-price-${part.id}`}>
-                          {part.price}€
-                        </span>
-                        {part.originalPrice && (
-                          <span className="text-sm text-muted-foreground line-through">
-                            {part.originalPrice}€
+                        <div className="flex items-baseline gap-2 mb-4">
+                          <span className="text-lg font-bold" data-testid={`text-part-price-${part.id}`}>
+                            {part.price}€
                           </span>
-                        )}
-                      </div>
+                          {part.originalPrice && (
+                            <span className="text-sm text-muted-foreground line-through">
+                              {part.originalPrice}€
+                            </span>
+                          )}
+                        </div>
 
-                      <div className="flex items-center gap-2 mb-3">
-                        {part.inStock ? (
-                          <Badge className="bg-chart-2 text-white text-xs">
-                            En stock
-                          </Badge>
-                        ) : (
-                          <Badge variant="secondary" className="text-xs">
-                            Rupture de stock
-                          </Badge>
-                        )}
-                      </div>
+                        <div className="flex items-center gap-2 mb-3">
+                          {part.inStock ? (
+                            <Badge className="bg-chart-2 text-white text-xs">
+                              En stock
+                            </Badge>
+                          ) : (
+                            <Badge variant="secondary" className="text-xs">
+                              Rupture de stock
+                            </Badge>
+                          )}
+                        </div>
 
-                      <Button
-                        className="w-full text-sm"
-                        size="sm"
-                        disabled={!part.inStock}
-                        onClick={() => console.log('Add spare part to cart:', part.id)}
-                        data-testid={`button-add-part-${part.id}`}
-                      >
-                        {part.inStock ? "Ajouter au panier" : "Indisponible"}
-                      </Button>
+                        <Button
+                          className="w-full text-sm"
+                          size="sm"
+                          disabled={!part.inStock}
+                          onClick={() => handleAddToCart(part)}
+                          data-testid={`button-add-part-${part.id}`}
+                        >
+                          {part.inStock ? "Ajouter au panier" : "Indisponible"}
+                        </Button>
+                      </div>
                     </CardContent>
                   </Card>
                 ))}
