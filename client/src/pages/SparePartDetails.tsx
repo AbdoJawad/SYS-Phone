@@ -77,15 +77,21 @@ export default function SparePartDetails() {
     : 0;
 
   const handleAddToCart = () => {
+    if (quantity > partDB.stockQuantity) {
+      toast({
+        title: "Stock insuffisant",
+        description: `Seulement ${partDB.stockQuantity} unité${partDB.stockQuantity > 1 ? 's' : ''} disponible${partDB.stockQuantity > 1 ? 's' : ''}`,
+        variant: "destructive",
+      });
+      return;
+    }
+    
     addToCart({
       id: partDB.id,
       name: partDB.name,
       price: price,
-      imageUrl: partDB.imageUrl,
-      category: partDB.category,
+      image: partDB.imageUrl,
       brand: "Generic",
-      condition: "new",
-      stock: partDB.stockQuantity,
     }, quantity);
     
     toast({
@@ -224,8 +230,8 @@ export default function SparePartDetails() {
                         <Button
                           variant="outline"
                           size="icon"
-                          onClick={() => setQuantity(quantity + 1)}
-                          disabled={!partDB.inStock}
+                          onClick={() => setQuantity(Math.min(partDB.stockQuantity, quantity + 1))}
+                          disabled={!partDB.inStock || quantity >= partDB.stockQuantity}
                           data-testid="button-increase-quantity"
                         >
                           +
