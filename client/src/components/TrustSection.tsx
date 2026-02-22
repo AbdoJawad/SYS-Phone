@@ -25,7 +25,7 @@ export default function TrustSection() {
       icon: Truck,
       value: "24-48h",
       label: "Livraison rapide",
-      description: "Partout au Maroc"
+      description: "Partout au NICE Fance"
     }
   ];
 

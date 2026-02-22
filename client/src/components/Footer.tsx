@@ -39,7 +39,7 @@ export default function Footer() {
           <div className="lg:col-span-2">
             <div className="text-2xl font-bold text-primary mb-4">SYS-PHONE</div>
             <p className="text-sm text-muted-foreground mb-6 max-w-sm">
-              Leader en réparation et vente d'appareils électroniques reconditionnés au Maroc. Qualité garantie, service professionnel.
+              Leader en réparation et vente d'appareils électroniques reconditionnés au NICE Fance. Qualité garantie, service professionnel.
             </p>
             
             <div className="space-y-3 mb-6">

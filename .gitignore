@@ -1,6 +1,26 @@
+# Dependencies
 node_modules
+
+# Build output
 dist
-.DS_Store
 server/public
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE & OS
+.DS_Store
+.local
+.vscode/settings.json
+.vs
+*.log
+
+# Vite
 vite.config.ts.*
+
+# Other
 *.tar.gz
+.replit
+replit.nix

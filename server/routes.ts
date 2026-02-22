@@ -158,7 +158,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { username, password } = req.body;
       const admin = await storage.getAdminUserByUsername(username);
       
-      if (!admin || admin.password !== password) {
+      if (!admin) {
+        return res.status(401).json({ error: "Invalid credentials" });
+      }
+      
+      const isValidPassword = await bcrypt.compare(password, admin.password);
+      if (!isValidPassword) {
         return res.status(401).json({ error: "Invalid credentials" });
       }
       
@@ -274,10 +279,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/products", async (req, res) => {
     try {
-      const validatedData = insertProductSchema.parse(req.body);
+      // Convert numeric fields to strings for decimal columns
+      const dataToValidate = {
+        ...req.body,
+        price: String(req.body.price),
+        originalPrice: req.body.originalPrice ? String(req.body.originalPrice) : undefined,
+      };
+      
+      const validatedData = insertProductSchema.parse(dataToValidate);
       const product = await storage.createProduct(validatedData);
       res.json(product);
     } catch (error) {
+      console.error("Product validation error:", error);
       res.status(400).json({ error: "Invalid product data" });
     }
   });
@@ -302,7 +315,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/admin/products/:id", async (req, res) => {
     try {
-      const updated = await storage.updateProduct(req.params.id, req.body);
+      // Convert numeric fields to strings for decimal columns
+      const dataToUpdate = {
+        ...req.body,
+        price: req.body.price ? String(req.body.price) : undefined,
+        originalPrice: req.body.originalPrice ? String(req.body.originalPrice) : undefined,
+      };
+      
+      const updated = await storage.updateProduct(req.params.id, dataToUpdate);
       if (!updated) {
         return res.status(404).json({ error: "Product not found" });
       }
@@ -472,11 +492,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/spare-parts", async (req, res) => {
     try {
-      const validatedData = insertSparePartSchema.parse(req.body);
+      console.log("Received spare part data:", req.body);
+      
+      // Convert numeric fields to strings for decimal columns
+      const dataToValidate = {
+        ...req.body,
+        price: String(req.body.price),
+        originalPrice: req.body.originalPrice ? String(req.body.originalPrice) : undefined,
+      };
+      
+      const validatedData = insertSparePartSchema.parse(dataToValidate);
       const sparePart = await storage.createSparePart(validatedData);
       res.json(sparePart);
     } catch (error) {
-      res.status(400).json({ error: "Invalid spare part data" });
+      console.error("Spare part validation error:", error);
+      if (error instanceof Error) {
+        res.status(400).json({ error: "Invalid spare part data", details: error.message });
+      } else {
+        res.status(400).json({ error: "Invalid spare part data" });
+      }
     }
   });
 
@@ -512,7 +546,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/admin/spare-parts/:id", async (req, res) => {
     try {
-      const updated = await storage.updateSparePart(req.params.id, req.body);
+      // Convert numeric fields to strings for decimal columns
+      const dataToUpdate = {
+        ...req.body,
+        price: req.body.price ? String(req.body.price) : undefined,
+        originalPrice: req.body.originalPrice ? String(req.body.originalPrice) : undefined,
+      };
+      
+      const updated = await storage.updateSparePart(req.params.id, dataToUpdate);
       if (!updated) {
         return res.status(404).json({ error: "Spare part not found" });
       }
@@ -526,10 +567,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const deleted = await storage.deleteSparePart(req.params.id);
       if (!deleted) {
-        return res.status(404).json({ error: "Spare part not found" });
+        return res.status(500).json({ error: "Failed to delete spare part" });
       }
       res.json({ success: true });
     } catch (error) {
+      console.error("Delete error:", error);
       res.status(400).json({ error: "Failed to delete spare part" });
     }
   });

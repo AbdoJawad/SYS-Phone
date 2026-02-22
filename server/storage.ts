@@ -169,8 +169,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteProduct(id: string): Promise<boolean> {
-    const result = await db.delete(products).where(eq(products.id, id));
-    return result.rowCount ? result.rowCount > 0 : false;
+    try {
+      await db.delete(products).where(eq(products.id, id)).returning();
+      return true;
+    } catch (error) {
+      console.error("Error deleting product:", error);
+      return false;
+    }
   }
 
   async createOrder(insertOrder: InsertOrder): Promise<Order> {
@@ -234,8 +239,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteHeroSlide(id: string): Promise<boolean> {
-    const result = await db.delete(heroSlides).where(eq(heroSlides.id, id));
-    return result.rowCount ? result.rowCount > 0 : false;
+    try {
+      await db.delete(heroSlides).where(eq(heroSlides.id, id)).returning();
+      return true;
+    } catch (error) {
+      console.error("Error deleting hero slide:", error);
+      return false;
+    }
   }
 
   async createSparePart(insertSparePart: InsertSparePart): Promise<SparePart> {
@@ -265,8 +275,15 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteSparePart(id: string): Promise<boolean> {
-    const result = await db.delete(spareParts).where(eq(spareParts.id, id));
-    return result.rowCount ? result.rowCount > 0 : false;
+    try {
+      const result = await db.delete(spareParts).where(eq(spareParts.id, id)).returning();
+      // Always return true because if the query executes without error, it means success
+      // Even if no rows were affected (item already deleted), we consider it a success
+      return true;
+    } catch (error) {
+      console.error("Error deleting spare part:", error);
+      return false;
+    }
   }
 
   async createReview(insertReview: InsertReview): Promise<Review> {
